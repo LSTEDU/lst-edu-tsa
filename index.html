@@ -4323,7 +4323,6 @@ button, input, select, textarea {
                 <option value="Nâng cao" selected>Nâng cao (🧠 Làn Chuyên sâu)</option>
                 <option value="Tiêu chuẩn">Tiêu chuẩn (⚡ Làn Siêu tốc)</option>
               </select>
-              <span class="field-hint" id="examModeHint">Làn Chuyên sâu dùng Gemini 4, bám sát ma trận SHIBA & kiểm đáp án kỹ.</span>
             </div>
           </div>
 
@@ -18269,16 +18268,10 @@ function updateCreateSummary() {
   setSum('sumLevel', level || 'Chưa chọn', !level);
 
   const laneEl = document.getElementById('sumLane');
-  const modeHint = document.getElementById('examModeHint');
   if (laneEl) {
     laneEl.innerHTML = mode === 'Tiêu chuẩn'
       ? '<span class="lane-pill fast">⚡ Làn Siêu tốc</span>'
       : '<span class="lane-pill smart">🧠 Làn Chuyên sâu</span>';
-  }
-  if (modeHint) {
-    modeHint.textContent = mode === 'Tiêu chuẩn'
-      ? 'Làn Siêu tốc tạo đề cực nhanh (Flash Lite), không chạm hạn mức Gemini 4.'
-      : 'Làn Chuyên sâu dùng Gemini 4, bám sát ma trận SHIBA & kiểm đáp án kỹ.';
   }
 
   const matchedCount = preset && preset.counts.find(c => Number(c.value) === count);
