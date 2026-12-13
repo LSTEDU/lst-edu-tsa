@@ -18428,10 +18428,68 @@ createExamForm.addEventListener('submit', async (e) => {
   submitCreateExamBtn.textContent = 'Shiba đang tạo đề...';
   startAiProgress(req.count);
 
+  const gasCallWithRetry = async (fn, ...args) => {
+    try {
+      return await gasCall(fn, ...args);
+    } catch (err) {
+      const msg = String((err && err.message) || err || '');
+      if (/failed to fetch|network|timeout|load failed/i.test(msg)) {
+        await new Promise(r => setTimeout(r, 1200));
+        return await gasCall(fn, ...args);
+      }
+      throw err;
+    }
+  };
+
   try {
-    const res = IS_GAS
-      ? await gasCall('apiGenerateExam', currentUser.username, req)
-      : await generateExamLocalGemini(req);
+    let res;
+    if (!IS_GAS) {
+      res = await generateExamLocalGemini(req);
+    } else if (req.count > 20) {
+      const c1 = Math.ceil(req.count / 2);
+      const c2 = req.count - c1;
+      if (aiProgressLabel) aiProgressLabel.textContent = `🧠 Đang tạo phần 1/2 (${c1} câu đầu)...`;
+      const res1 = await gasCallWithRetry('apiGenerateExam', currentUser.username, { ...req, count: c1, skipSave: true });
+      if (!res1 || !res1.ok || !res1.exam) {
+        finishAiProgress(false);
+        const errMsg = (res1 && res1.error) || 'Không tạo được phần 1/2.';
+        aiGenerateStatus.textContent = '⚠️ ' + errMsg;
+        showToast(errMsg);
+        return;
+      }
+      const items1 = Array.isArray(res1.exam.items) ? res1.exam.items : [];
+      const avoidTopics = items1.map((q, i) => `${i + 1}.${(q.passageTitle || q.question || '').replace(/\s+/g, ' ').slice(0, 40)}`).join(' | ');
+      if (aiProgressPct) aiProgressPct.textContent = '52%';
+      if (aiProgressFill) aiProgressFill.style.width = '52%';
+      if (aiProgressLabel) aiProgressLabel.textContent = `⚡ Đang tạo phần 2/2 (${c2} câu sau, tránh trùng)...`;
+      const res2 = await gasCallWithRetry('apiGenerateExam', currentUser.username, { ...req, count: c2, skipSave: true, avoidTopics });
+      if (!res2 || !res2.ok || !res2.exam) {
+        finishAiProgress(false);
+        const errMsg = (res2 && res2.error) || 'Không tạo được phần 2/2.';
+        aiGenerateStatus.textContent = '⚠️ ' + errMsg;
+        showToast(errMsg);
+        return;
+      }
+      const items2 = (Array.isArray(res2.exam.items) ? res2.exam.items : []).map(q => ({
+        ...q,
+        passageId: q.passageId ? ('p2_' + q.passageId) : ''
+      }));
+      const mergedItems = items1.concat(items2).map((q, idx) => ({ ...q, id: idx + 1 }));
+      const qTotal = mergedItems.length || req.count;
+      const estMin = (req.subject && req.subject.includes('Đọc') && qTotal === 20) ? 30 : Math.round(qTotal * 1.5);
+      const mergedExam = {
+        ...res1.exam,
+        questions: `${qTotal} câu · ${estMin} phút`,
+        items: mergedItems
+      };
+      if (aiProgressPct) aiProgressPct.textContent = '95%';
+      if (aiProgressFill) aiProgressFill.style.width = '95%';
+      if (aiProgressLabel) aiProgressLabel.textContent = '💾 Đang lưu đề hoàn chỉnh...';
+      await gasCallWithRetry('apiSaveExam', currentUser.username, mergedExam);
+      res = { ok: true, exam: mergedExam };
+    } else {
+      res = await gasCallWithRetry('apiGenerateExam', currentUser.username, req);
+    }
 
     if (!res.ok) {
       finishAiProgress(false);
