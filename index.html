@@ -2952,10 +2952,62 @@ button, input, select, textarea {
 }
 .tsa-menu-submit-btn:hover { background: var(--brand-red-dark); }
 
+.tsa-mob-split-bar { display: none; }
 @media (max-width: 900px) {
-  .tsa-workspace { flex-direction: column; overflow-y: auto; }
-  .tsa-split-left, .tsa-split-right { width: 100%; border-right: none; overflow-y: visible; }
-  .tsa-split-left { border-bottom: 2px solid #E5E7EB; max-height: 44vh; overflow-y: auto; }
+  .tsa-workspace { flex-direction: column; overflow: hidden; }
+  .tsa-split-left {
+    width: 100%;
+    height: 42%;
+    flex: 0 0 auto;
+    border-right: none;
+    border-bottom: 3px solid #E5E7EB;
+    padding: 0 14px 14px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 13.5px;
+    line-height: 1.65;
+    transition: height 0.2s ease;
+  }
+  .tsa-split-left.mob-compact { height: 22%; }
+  .tsa-split-left.mob-expanded { height: 64%; }
+  .tsa-split-right {
+    width: 100%;
+    flex: 1 1 0;
+    min-height: 0;
+    border-right: none;
+    padding: 12px 12px 18px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tsa-mob-split-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(6px);
+    padding: 8px 0 6px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #F3F4F6;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--brand-red);
+  }
+  .tsa-mob-split-btns { display: flex; gap: 4px; }
+  .tsa-mob-split-btn {
+    border: 1px solid #E5E7EB;
+    background: #F9FAFB;
+    color: #374151;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tsa-mob-split-btn.active { background: var(--brand-red); color: #fff; border-color: var(--brand-red); }
   .tsa-sidebar { width: 100%; max-width: 320px; }
 }
 
@@ -19120,7 +19172,15 @@ function renderTsaRoom() {
       ? `<div class="tsa-fig-wrap">${grp.passageImages.map((src, i) => `<img class="tsa-fig-img" src="${src}" alt="Hình ngữ liệu ${i + 1}" loading="lazy" />`).join('')}</div>`
       : '';
     runnerBody.innerHTML = `
-      <div class="tsa-split-left">
+      <div class="tsa-split-left" id="tsaSplitLeft">
+        <div class="tsa-mob-split-bar">
+          <span>📄 Ngữ liệu (trên) · Câu hỏi (dưới)</span>
+          <div class="tsa-mob-split-btns">
+            <button type="button" class="tsa-mob-split-btn" data-msize="compact">Thu gọn</button>
+            <button type="button" class="tsa-mob-split-btn active" data-msize="mid">Chia đôi</button>
+            <button type="button" class="tsa-mob-split-btn" data-msize="expanded">Mở rộng</button>
+          </div>
+        </div>
         ${grp.passageTitle ? `<div class="passage-title" style="font-size:15px;margin-bottom:10px;">${sanitizePassageHtml(grp.passageTitle)}</div>` : ''}
         <div class="passage-body">${passageBody}</div>
         ${pImgs}
@@ -19215,6 +19275,16 @@ function renderTsaRoom() {
       const idx = Number(btn.dataset.flag);
       tsaState.flags[idx] = !tsaState.flags[idx];
       renderTsaRoom();
+    });
+  });
+  runnerBody.querySelectorAll('[data-msize]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const leftEl = document.getElementById('tsaSplitLeft');
+      if (!leftEl) return;
+      leftEl.classList.remove('mob-compact', 'mob-expanded');
+      if (btn.dataset.msize === 'compact') leftEl.classList.add('mob-compact');
+      else if (btn.dataset.msize === 'expanded') leftEl.classList.add('mob-expanded');
+      runnerBody.querySelectorAll('[data-msize]').forEach(b => b.classList.toggle('active', b === btn));
     });
   });
   runnerBody.querySelectorAll('[data-exp-btn]').forEach(btn => {
