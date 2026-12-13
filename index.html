@@ -3481,6 +3481,8 @@ button, input, select, textarea {
   gap: 6px;
 }
 .install-app-btn:hover { background: #FEE2E2; }
+.maint-badge { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: auto; white-space: nowrap; }
+.maint-badge.hidden { display: none !important; }
 .install-app-btn.hidden, .mobile-install-pill.hidden { display: none !important; }
 .mobile-install-pill {
   display: none;
@@ -3875,6 +3877,7 @@ button, input, select, textarea {
             <line x1="9" y1="15" x2="15" y2="15" />
           </svg>
           <span>Tạo đề</span>
+          <span class="maint-badge hidden" id="navCreateMaintBadge">Đang bảo trì</span>
         </button>
 
         <button class="nav-item" data-view="practice-room" id="navPracticeRoom">
@@ -4152,8 +4155,9 @@ button, input, select, textarea {
       <section class="view" id="view-create-exam">
         <div class="exam-page">
           <header class="exam-header">
-            <h1 class="exam-page-title">TẠO ĐỀ</h1>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><h1 class="exam-page-title">TẠO ĐỀ</h1><span class="maint-badge hidden" id="headerCreateMaintBadge" style="font-size:12px;padding:3px 10px;margin-left:0;">Đang bảo trì</span></div>
             <div class="exam-controls">
+              <button type="button" class="btn-ai-train hidden" id="toggleExamLockBtn" title="Chỉ Admin: Tạm khóa hoặc mở lại chức năng Tạo đề">🔒 Tạm khóa Tạo đề</button>
               <button type="button" class="btn-ai-train hidden" id="openAiConfigHeaderBtn" title="Chỉ Admin: Cấu hình Gemini API, System Prompt & 10 đề mẫu">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
@@ -4769,6 +4773,17 @@ tabRegister.addEventListener('click', () => {
   clearAuthError();
 });
 
+let examGenLocked = false;
+function applyExamGenLockUI(locked) {
+  examGenLocked = Boolean(locked);
+  const b1 = document.getElementById('navCreateMaintBadge');
+  const b2 = document.getElementById('headerCreateMaintBadge');
+  const tb = document.getElementById('toggleExamLockBtn');
+  if (b1) b1.classList.toggle('hidden', !examGenLocked);
+  if (b2) b2.classList.toggle('hidden', !examGenLocked);
+  if (tb) tb.textContent = examGenLocked ? '🔓 Mở lại Tạo đề' : '🔒 Tạm khóa Tạo đề';
+}
+
 function applyUserSessionUI(account) {
   sidebarUserName.textContent = account.name;
   sidebarUserPlan.textContent = account.isAdmin ? 'Admin' : (account.plan || 'Ultra');
@@ -4783,6 +4798,8 @@ function applyUserSessionUI(account) {
   // Show AI Config / Training controls ONLY for Admin
   const isAdmin = Boolean(account.isAdmin);
   document.getElementById('openAiConfigBtn').classList.toggle('hidden', !isAdmin);
+  const tbLock = document.getElementById('toggleExamLockBtn');
+  if (tbLock) tbLock.classList.toggle('hidden', !isAdmin);
   document.getElementById('openAiConfigHeaderBtn').classList.toggle('hidden', !isAdmin);
 
   chatMessages.innerHTML = '';
@@ -4841,7 +4858,8 @@ loginForm.addEventListener('submit', async (e) => {
       if (!res.ok) { showAuthError(res.error); return; }
       cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
       try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
-      enterAppAsCloud(res.account, res.chats, res.exams);
+      applyExamGenLockUI(res.examGenLocked);
+          enterAppAsCloud(res.account, res.chats, res.exams);
       renderPracticeGrid();
       showToast('Xin chào, ' + res.account.name + '!');
     } catch (err) {
@@ -4878,7 +4896,8 @@ registerForm.addEventListener('submit', async (e) => {
       if (!res.ok) { showAuthError(res.error); return; }
       cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
       try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
-      enterAppAsCloud(res.account, res.chats, res.exams);
+      applyExamGenLockUI(res.examGenLocked);
+          enterAppAsCloud(res.account, res.chats, res.exams);
       renderPracticeGrid();
       showToast('Đã tạo tài khoản online cho ' + res.account.name + '!');
     } catch (err) {
@@ -18230,6 +18249,10 @@ newExamSubject.addEventListener('change', () => {
 });
 
 function openCreateModal() {
+  if (examGenLocked) {
+    showToast('Chức năng Tạo đề AI hiện đang tạm bảo trì. Vui lòng thử lại sau!');
+    return;
+  }
   aiGenerateStatus.textContent = '';
   updateCreateSummary();
   createExamModal.classList.remove('hidden');
@@ -18459,6 +18482,17 @@ function closeAiConfigFn() {
 }
 
 document.getElementById('openAiConfigBtn').addEventListener('click', openAiConfigModal);
+const _tbLockEl = document.getElementById('toggleExamLockBtn');
+if (_tbLockEl) _tbLockEl.addEventListener('click', async () => {
+  if (!currentUser || !currentUser.isAdmin || !IS_GAS) return;
+  _tbLockEl.disabled = true;
+  try {
+    const res = await gasCall('apiToggleExamGenLock', currentUser.username, !examGenLocked);
+    if (!res || !res.ok) { showToast((res && res.error) || 'Không đổi được trạng thái khóa.'); return; }
+    applyExamGenLockUI(res.examGenLocked);
+    showToast(res.examGenLocked ? '🔒 Đã tạm khóa Tạo đề (hiện Đang bảo trì)' : '🔓 Đã mở lại chức năng Tạo đề');
+  } catch (err) { showToast('Lỗi kết nối: ' + err.message); } finally { _tbLockEl.disabled = false; }
+});
 document.getElementById('openAiConfigHeaderBtn').addEventListener('click', openAiConfigModal);
 document.getElementById('closeAiConfigModal').addEventListener('click', closeAiConfigFn);
 document.getElementById('cancelAiConfigBtn').addEventListener('click', closeAiConfigFn);
@@ -19774,6 +19808,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -20012,6 +20047,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -20268,6 +20304,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -20506,6 +20543,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -20744,6 +20782,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -21000,6 +21039,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -21239,6 +21279,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -21477,6 +21518,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -21733,6 +21775,7 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
