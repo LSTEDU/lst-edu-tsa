@@ -2747,6 +2747,37 @@ button, input, select, textarea {
 }
 .tsa-word-chip:hover { border-color: var(--brand-red); color: var(--brand-red); }
 .tsa-word-chip.used { opacity: 0.4; }
+.btn-pill-add {
+  border-radius: 999px;
+  background: var(--brand-red);
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(200, 16, 46, 0.22);
+  transition: transform 0.12s, background 0.15s;
+  white-space: nowrap;
+}
+.btn-pill-add:hover { background: #a80d26; transform: translateY(-1px); }
+.btn-pill-add.hidden { display: none !important; }
+.edit-source-btn {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #4B5563;
+  margin-left: 6px;
+  transition: all 0.12s;
+}
+.edit-source-btn:hover { border-color: var(--brand-red); color: var(--brand-red); }
 .tsa-drag-slot {
   display: inline-flex;
   align-items: center;
@@ -4229,6 +4260,7 @@ button, input, select, textarea {
                   <option value="Tư duy Khoa học">Tư duy Khoa học</option>
                 </select>
               </div>
+              <button class="btn-pill-add hidden" id="adminAddPracticeBtn" type="button" title="Admin tải file PDF để AI tạo đề vào Phòng luyện">+ Thêm đề</button>
             </div>
           </header>
 
@@ -4244,6 +4276,69 @@ button, input, select, textarea {
           </div>
         </div>
       </section>
+
+      <!-- MODAL: ADMIN THÊM ĐỀ TỪ PDF VÀO PHÒNG LUYỆN -->
+      <div class="modal-backdrop hidden" id="adminAddPracticeModal">
+        <div class="modal-card" style="max-width:540px;width:94%;">
+          <div class="modal-head">
+            <h3>Thêm đề từ PDF vào Phòng luyện</h3>
+            <button class="modal-close" id="closeAddPracticeModal" type="button">✕</button>
+          </div>
+          <form id="adminAddPracticeForm" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+            <div>
+              <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">Tên đề hiển thị</label>
+              <input type="text" id="addPracticeTitle" required placeholder="VD: Đề luyện chuẩn TSA 2026 — Đề số 12" style="width:100%;padding:9px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;" />
+            </div>
+            <div>
+              <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">Nguồn đề</label>
+              <input type="text" id="addPracticeSource" required placeholder="VD: Bộ đề chuẩn TSA 2026 — Đề số 12" style="width:100%;padding:9px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;" />
+            </div>
+            <div>
+              <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">Cấu trúc đề cần tạo</label>
+              <select id="addPracticeMode" style="width:100%;padding:9px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;">
+                <option value="full">Kíp thi Full 3 phần (Toán · Đọc hiểu · Khoa học)</option>
+                <option value="Tư duy Toán học">Chỉ 1 phần: Tư duy Toán học (40 câu)</option>
+                <option value="Tư duy Đọc hiểu">Chỉ 1 phần: Tư duy Đọc hiểu (20 câu)</option>
+                <option value="Tư duy Khoa học">Chỉ 1 phần: Tư duy Khoa học (40 câu)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">Chọn file đề PDF (hỗ trợ chọn 1 hoặc nhiều file)</label>
+              <input type="file" id="addPracticePdfFiles" accept=".pdf,.txt,.md" multiple required style="width:100%;padding:8px;border:1px dashed #D1D5DB;border-radius:8px;font-size:13px;background:#F9FAFB;" />
+              <div id="addPracticeStatus" style="font-size:12.5px;color:#6B7280;margin-top:6px;"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">
+              <button type="button" class="btn-secondary" id="cancelAddPracticeBtn" style="padding:9px 16px;border-radius:999px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;">Hủy</button>
+              <button type="submit" class="btn-pill-add" id="submitAddPracticeBtn">AI Chuyển PDF &amp; Lưu</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- MODAL: ADMIN SỬA NGUỒN ĐỀ & TÊN ĐỀ -->
+      <div class="modal-backdrop hidden" id="adminEditSourceModal">
+        <div class="modal-card" style="max-width:440px;width:92%;">
+          <div class="modal-head">
+            <h3>Sửa thông tin &amp; Nguồn đề</h3>
+            <button class="modal-close" id="closeEditSourceModal" type="button">✕</button>
+          </div>
+          <form id="adminEditSourceForm" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+            <input type="hidden" id="editSourceSetId" />
+            <div>
+              <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">Tên đề</label>
+              <input type="text" id="editSourceTitle" required style="width:100%;padding:9px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;" />
+            </div>
+            <div>
+              <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">Nguồn đề (VD: Bộ đề chuẩn TSA 2026 — Đề số 01)</label>
+              <input type="text" id="editSourceText" required style="width:100%;padding:9px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:14px;" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">
+              <button type="button" class="btn-secondary" id="cancelEditSourceBtn" style="padding:9px 16px;border-radius:999px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;">Hủy</button>
+              <button type="submit" class="btn-pill-add" id="saveEditSourceBtn">Lưu thay đổi</button>
+            </div>
+          </form>
+        </div>
+      </div>
 
       <!-- PLACEHOLDER VIEWS FOR OTHER SIDEBAR ITEMS -->
       <section class="view" id="view-wrong-questions">
@@ -4895,6 +4990,10 @@ loginForm.addEventListener('submit', async (e) => {
       const res = await gasCall('apiLogin', username, password);
       if (!res.ok) { showAuthError(res.error); return; }
       cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
       try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
       applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
@@ -4933,6 +5032,10 @@ registerForm.addEventListener('submit', async (e) => {
       const res = await gasCall('apiRegister', name, username, password, targetScore);
       if (!res.ok) { showAuthError(res.error); return; }
       cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
       try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
       applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
@@ -22068,6 +22171,32 @@ const BUILTIN_PRACTICE_SETS = [
   }
 ];
 
+let practiceMetaOverrides = {};
+try {
+  practiceMetaOverrides = JSON.parse(localStorage.getItem('lst_practice_meta_overrides') || '{}') || {};
+} catch (e) {}
+
+function getPracticeSetMeta(item) {
+  const ov = (practiceMetaOverrides && item && practiceMetaOverrides[item.id]) || {};
+  return {
+    title: ov.title || (item && item.title) || 'Đề luyện TSA',
+    source: ov.source || (item && (item.source || item.scope)) || 'Kho đề LST EDU'
+  };
+}
+
+function getAllPracticeSets() {
+  const cloudSets = (cloudPracticeExams || [])
+    .filter(ex => ex && ex.subject === 'Kíp thi Full 3 phần')
+    .map(ex => ({
+      id: ex.id,
+      title: ex.title,
+      source: ex.scope || 'Đề Admin đăng',
+      parts: Array.isArray(ex.items) ? ex.items : [],
+      isCloudSet: true
+    }));
+  return [...BUILTIN_PRACTICE_SETS, ...cloudSets];
+}
+
 function openPracticeLobby(setId) {
   activePracticeSetId = setId;
   if (practiceListWrap) practiceListWrap.classList.add('hidden');
@@ -22083,9 +22212,11 @@ function closePracticeLobby() {
 
 function renderPracticeLobby() {
   if (!practiceLobbyCard || !activePracticeSetId) return;
-  const set = BUILTIN_PRACTICE_SETS.find(s => s.id === activePracticeSetId);
+  const set = getAllPracticeSets().find(s => s.id === activePracticeSetId);
   if (!set) { closePracticeLobby(); return; }
 
+  const meta = getPracticeSetMeta(set);
+  const isAdmin = Boolean(currentUser && currentUser.isAdmin);
   const stuName = currentUser ? currentUser.name : 'Thí sinh LST';
   const stuCode = currentUser ? ('LST' + String(currentUser.username || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) : 'LST0001';
   const parts = set.parts || [];
@@ -22112,7 +22243,7 @@ function renderPracticeLobby() {
     return `
       <div class="kip-part-row">
         <div class="kip-part-info">
-          <div class="kip-part-name">${idx + 1}. ${escapeHtml(p.displayTitle || (set.title + ' - ' + p.subject))}</div>
+          <div class="kip-part-name">${idx + 1}. ${escapeHtml(p.displayTitle || (meta.title + ' - ' + p.subject))}</div>
           <div class="kip-part-meta">
             <div>Giờ mở kíp: <b>00:00 01/01/2026 - 23:59 31/12/2030</b></div>
             <div>Thời lượng: <b>${p.durationMin || 60} phút</b> (${(p.items || []).length} câu) &nbsp;&nbsp; Trạng thái: ${statusHtml}</div>
@@ -22122,6 +22253,10 @@ function renderPracticeLobby() {
       </div>
     `;
   }).join('');
+
+  const editSourceBtn = isAdmin
+    ? ` <button type="button" class="edit-source-btn" data-edit-source="${set.id}">✏️ Sửa nguồn</button>`
+    : '';
 
   practiceLobbyCard.innerHTML = `
     <div class="kip-lobby-brand">
@@ -22139,7 +22274,9 @@ function renderPracticeLobby() {
       <div class="kip-info-label">Mã học viên</div>
       <div class="kip-info-val">${escapeHtml(stuCode)}</div>
       <div class="kip-info-label">Kíp thi</div>
-      <div class="kip-info-val">${escapeHtml(set.title)}</div>
+      <div class="kip-info-val">${escapeHtml(meta.title)}</div>
+      <div class="kip-info-label">Nguồn đề</div>
+      <div class="kip-info-val">${escapeHtml(meta.source)}${editSourceBtn}</div>
       <div class="kip-info-label">Tổng số bài</div>
       <div class="kip-info-val">${parts.length} bài thi</div>
       <div class="kip-info-label">Đã hoàn thành</div>
@@ -22157,6 +22294,10 @@ function renderPracticeLobby() {
   const backBtn = document.getElementById('kipBackBtn');
   if (backBtn) backBtn.addEventListener('click', closePracticeLobby);
 
+  practiceLobbyCard.querySelectorAll('[data-edit-source]').forEach(btn => {
+    btn.addEventListener('click', () => openEditSourceModal(btn.dataset.editSource));
+  });
+
   practiceLobbyCard.querySelectorAll('[data-kip-action]').forEach(btn => {
     btn.addEventListener('click', () => {
       const part = parts.find(x => x.id === btn.dataset.partId);
@@ -22165,11 +22306,11 @@ function renderPracticeLobby() {
       if (!personal) {
         personal = {
           id: part.id,
-          title: part.displayTitle || (set.title + ' - ' + part.subject),
+          title: part.displayTitle || (meta.title + ' - ' + part.subject),
           subject: part.subject,
           scope: 'Chuẩn cấu trúc',
           questions: `${(part.items || []).length} câu · ${part.durationMin || 60} phút`,
-          createdAt: set.source || 'Kho đề LST EDU',
+          createdAt: meta.source,
           status: 'Chưa làm',
           result: null,
           items: JSON.parse(JSON.stringify(part.items || []))
@@ -22184,12 +22325,17 @@ function renderPracticeLobby() {
 }
 
 function renderPracticeGrid() {
+  const adminAddBtn = document.getElementById('adminAddPracticeBtn');
+  const isAdmin = Boolean(currentUser && currentUser.isAdmin);
+  if (adminAddBtn) adminAddBtn.classList.toggle('hidden', !isAdmin);
+
   if (activePracticeSetId) renderPracticeLobby();
   if (!practiceGrid) return;
   const filterVal = practiceCategoryFilter ? practiceCategoryFilter.value : 'all';
 
   const setCards = (filterVal === 'all' || filterVal === 'Kíp thi Full 3 phần')
-    ? BUILTIN_PRACTICE_SETS.map(set => {
+    ? getAllPracticeSets().map(set => {
+        const meta = getPracticeSetMeta(set);
         const parts = set.parts || [];
         let doneCount = 0;
         let totalQ = 0;
@@ -22201,16 +22347,23 @@ function renderPracticeGrid() {
           if (att && att.status === 'Đã làm') doneCount++;
         });
         const allDone = parts.length > 0 && doneCount === parts.length;
+        const delBtn = (isAdmin && set.isCloudSet)
+          ? `<button class="download-btn" data-paction="delete" data-id="${set.id}" title="Gỡ khỏi Phòng luyện" style="color:#DC2626;">✕</button>`
+          : '';
+        const editBtn = isAdmin
+          ? `<button type="button" class="edit-source-btn" data-edit-source="${set.id}">✏️ Sửa nguồn</button>`
+          : '';
         return `
           <article class="exam-card" style="border-top: 3px solid var(--brand-red);">
             <div class="exam-card-head">
-              <h3 class="exam-card-title">${escapeHtml(set.title)}</h3>
+              <h3 class="exam-card-title">${escapeHtml(meta.title)}</h3>
+              ${delBtn}
             </div>
             <div class="exam-card-meta">
               <div class="meta-row"><span class="meta-label">Loại đề:</span><span class="pill-badge scope-standard">Kíp thi Full 3 phần</span></div>
               <div class="meta-row"><span class="meta-label">Cấu trúc:</span><span class="meta-value">${parts.length} bài thi · ${totalQ} câu · ${totalMin} phút</span></div>
               <div class="meta-row"><span class="meta-label">Tiến độ:</span><span class="pill-badge ${allDone ? 'status-done' : 'status-todo'}">Hoàn thành ${doneCount}/${parts.length} phần</span></div>
-              <div class="meta-row"><span class="meta-label">Nguồn đề:</span><span class="meta-value">${escapeHtml(set.source || 'Kho đề LST EDU')}</span></div>
+              <div class="meta-row"><span class="meta-label">Nguồn đề:</span><span class="meta-value">${escapeHtml(meta.source)} ${editBtn}</span></div>
             </div>
             <div class="exam-card-footer">
               <button class="btn-action btn-red" data-open-set="${set.id}">Vào kíp thi (${doneCount}/${parts.length})</button>
@@ -22220,15 +22373,20 @@ function renderPracticeGrid() {
       })
     : [];
 
+  const nonSetCloud = (cloudPracticeExams || []).filter(e => e && e.subject !== 'Kíp thi Full 3 phần');
   const filteredCloud = filterVal === 'all'
-    ? cloudPracticeExams
-    : (filterVal === 'Kíp thi Full 3 phần' ? [] : cloudPracticeExams.filter(e => e.subject === filterVal));
+    ? nonSetCloud
+    : (filterVal === 'Kíp thi Full 3 phần' ? [] : nonSetCloud.filter(e => e.subject === filterVal));
 
   const cloudCards = filteredCloud.map(ex => {
+    const meta = getPracticeSetMeta(ex);
     const attempt = userData.exams.find(u => u.id === ex.id);
     const hasResult = Boolean(attempt && attempt.status === 'Đã làm');
-    const delBtn = (currentUser && currentUser.isAdmin)
+    const delBtn = isAdmin
       ? `<button class="download-btn" data-paction="delete" data-id="${ex.id}" title="Gỡ khỏi Phòng luyện" style="color:#DC2626;">✕</button>`
+      : '';
+    const editBtn = isAdmin
+      ? `<button type="button" class="edit-source-btn" data-edit-source="${ex.id}">✏️ Sửa nguồn</button>`
       : '';
     const footerHtml = hasResult
       ? `<div class="exam-card-footer has-result">
@@ -22239,12 +22397,12 @@ function renderPracticeGrid() {
     return `
       <article class="exam-card">
         <div class="exam-card-head">
-          <h3 class="exam-card-title">${escapeHtml(ex.title)}</h3>
+          <h3 class="exam-card-title">${escapeHtml(meta.title)}</h3>
           ${delBtn}
         </div>
         <div class="exam-card-meta">
           <div class="meta-row"><span class="meta-label">Phần thi:</span><span class="pill-badge scope-standard">${escapeHtml(ex.subject)}</span></div>
-          <div class="meta-row"><span class="meta-label">Nguồn đề:</span><span class="pill-badge status-done">Đề Admin đăng</span></div>
+          <div class="meta-row"><span class="meta-label">Nguồn đề:</span><span class="meta-value">${escapeHtml(meta.source)} ${editBtn}</span></div>
           <div class="meta-row"><span class="meta-label">Cấu trúc:</span><span class="meta-value">${escapeHtml(ex.questions)}</span></div>
           <div class="meta-row"><span class="meta-label">Trạng thái:</span><span class="pill-badge ${hasResult ? 'status-done' : 'status-todo'}">${hasResult ? 'Đã làm' : 'Sẵn sàng'}</span></div>
         </div>
@@ -22258,6 +22416,13 @@ function renderPracticeGrid() {
 
   practiceGrid.querySelectorAll('[data-open-set]').forEach(btn => {
     btn.addEventListener('click', () => openPracticeLobby(btn.dataset.openSet));
+  });
+
+  practiceGrid.querySelectorAll('[data-edit-source]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEditSourceModal(btn.dataset.editSource);
+    });
   });
 
   practiceGrid.querySelectorAll('[data-paction]').forEach(btn => {
@@ -22284,6 +22449,182 @@ function renderPracticeGrid() {
     });
   });
 }
+
+function openEditSourceModal(itemId) {
+  if (!currentUser || !currentUser.isAdmin) return;
+  const item = [...getAllPracticeSets(), ...(cloudPracticeExams || [])].find(x => x && x.id === itemId);
+  if (!item) return;
+  const meta = getPracticeSetMeta(item);
+  const modal = document.getElementById('adminEditSourceModal');
+  const idEl = document.getElementById('editSourceSetId');
+  const titleEl = document.getElementById('editSourceTitle');
+  const textEl = document.getElementById('editSourceText');
+  if (idEl) idEl.value = itemId;
+  if (titleEl) titleEl.value = meta.title;
+  if (textEl) textEl.value = meta.source;
+  if (modal) modal.classList.remove('hidden');
+}
+
+(function initAdminPracticeModals() {
+  const addBtn = document.getElementById('adminAddPracticeBtn');
+  const addModal = document.getElementById('adminAddPracticeModal');
+  const closeAdd = document.getElementById('closeAddPracticeModal');
+  const cancelAdd = document.getElementById('cancelAddPracticeBtn');
+  const addForm = document.getElementById('adminAddPracticeForm');
+  const addStatus = document.getElementById('addPracticeStatus');
+  const submitAdd = document.getElementById('submitAddPracticeBtn');
+
+  const closeAddFn = () => { if (addModal) addModal.classList.add('hidden'); };
+  if (addBtn) addBtn.addEventListener('click', () => {
+    if (!currentUser || !currentUser.isAdmin) return;
+    if (addStatus) addStatus.textContent = '';
+    if (addModal) addModal.classList.remove('hidden');
+  });
+  if (closeAdd) closeAdd.addEventListener('click', closeAddFn);
+  if (cancelAdd) cancelAdd.addEventListener('click', closeAddFn);
+
+  if (addForm) addForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser || !currentUser.isAdmin) return;
+    const title = (document.getElementById('addPracticeTitle').value || '').trim();
+    const source = (document.getElementById('addPracticeSource').value || '').trim();
+    const mode = document.getElementById('addPracticeMode').value;
+    const files = Array.from((document.getElementById('addPracticePdfFiles').files) || []);
+    if (!title || !source || files.length === 0) {
+      if (addStatus) addStatus.textContent = 'Vui lòng nhập đủ tên đề, nguồn đề và chọn file PDF.';
+      return;
+    }
+
+    if (submitAdd) submitAdd.disabled = true;
+    try {
+      if (addStatus) addStatus.textContent = `Đang đọc ${files.length} file PDF...`;
+      let combinedText = '';
+      for (const f of files) {
+        const lower = (f.name || '').toLowerCase();
+        if (lower.endsWith('.pdf')) {
+          combinedText += `\n=== FILE: ${f.name} ===\n` + (await extractPdfText(f));
+        } else {
+          combinedText += `\n=== FILE: ${f.name} ===\n` + (await f.text());
+        }
+      }
+      if (!combinedText.trim()) throw new Error('Không trích xuất được nội dung từ file PDF.');
+
+      const now = new Date();
+      const shortDate = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+      const ts = Date.now();
+
+      if (mode === 'full') {
+        const specs = [
+          { key: 'math', subject: 'Tư duy Toán học', targetCount: 40, durationMin: 60 },
+          { key: 'reading', subject: 'Tư duy Đọc hiểu', targetCount: 20, durationMin: 30 },
+          { key: 'science', subject: 'Tư duy Khoa học', targetCount: 40, durationMin: 60 }
+        ];
+        const parts = [];
+        for (let i = 0; i < specs.length; i++) {
+          const sp = specs[i];
+          if (addStatus) addStatus.textContent = `AI đang chuyển phần ${i + 1}/3: ${sp.subject}...`;
+          const res = await gasCall('apiConvertPdfPartToTsa', currentUser.username, {
+            subject: sp.subject,
+            pdfText: combinedText,
+            targetCount: sp.targetCount
+          });
+          if (!res || !res.ok || !Array.isArray(res.items) || !res.items.length) {
+            throw new Error((res && res.error) || `Không chuyển đổi được phần ${sp.subject}`);
+          }
+          parts.push({
+            id: `pdf-${ts}-${sp.key}`,
+            subject: sp.subject,
+            displayTitle: `${title} — ${sp.subject}`,
+            durationMin: sp.durationMin,
+            items: res.items
+          });
+        }
+        const totalQ = parts.reduce((s, p) => s + (p.items ? p.items.length : 0), 0);
+        if (addStatus) addStatus.textContent = 'Đang lưu kíp thi lên Phòng luyện...';
+        const pub = await gasCall('apiPublishPracticeExam', currentUser.username, {
+          title,
+          subject: 'Kíp thi Full 3 phần',
+          scope: source,
+          questions: `${totalQ} câu · 150 phút`,
+          createdAt: source,
+          shortDate,
+          items: parts
+        });
+        if (!pub || !pub.ok) throw new Error((pub && pub.error) || 'Lỗi lưu kíp thi');
+        cloudPracticeExams = pub.practiceExams || cloudPracticeExams;
+      } else {
+        const targetCount = mode === 'Tư duy Đọc hiểu' ? 20 : 40;
+        const durationMin = mode === 'Tư duy Đọc hiểu' ? 30 : 60;
+        if (addStatus) addStatus.textContent = `AI đang chuyển phần ${mode}...`;
+        const res = await gasCall('apiConvertPdfPartToTsa', currentUser.username, {
+          subject: mode,
+          pdfText: combinedText,
+          targetCount
+        });
+        if (!res || !res.ok || !Array.isArray(res.items) || !res.items.length) {
+          throw new Error((res && res.error) || `Không chuyển đổi được phần ${mode}`);
+        }
+        if (addStatus) addStatus.textContent = 'Đang lưu đề lên Phòng luyện...';
+        const pub = await gasCall('apiPublishPracticeExam', currentUser.username, {
+          title,
+          subject: mode,
+          scope: source,
+          questions: `${res.items.length} câu · ${durationMin} phút`,
+          createdAt: source,
+          shortDate,
+          items: res.items
+        });
+        if (!pub || !pub.ok) throw new Error((pub && pub.error) || 'Lỗi lưu đề');
+        cloudPracticeExams = pub.practiceExams || cloudPracticeExams;
+      }
+
+      renderPracticeGrid();
+      closeAddFn();
+      addForm.reset();
+      showToast('Đã tạo đề từ PDF và đưa vào Phòng luyện!');
+    } catch (err) {
+      if (addStatus) addStatus.textContent = 'Lỗi: ' + (err && err.message ? err.message : String(err));
+    } finally {
+      if (submitAdd) submitAdd.disabled = false;
+    }
+  });
+
+  const editModal = document.getElementById('adminEditSourceModal');
+  const closeEdit = document.getElementById('closeEditSourceModal');
+  const cancelEdit = document.getElementById('cancelEditSourceBtn');
+  const editForm = document.getElementById('adminEditSourceForm');
+  const saveEditBtn = document.getElementById('saveEditSourceBtn');
+  const closeEditFn = () => { if (editModal) editModal.classList.add('hidden'); };
+  if (closeEdit) closeEdit.addEventListener('click', closeEditFn);
+  if (cancelEdit) cancelEdit.addEventListener('click', closeEditFn);
+
+  if (editForm) editForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser || !currentUser.isAdmin) return;
+    const setId = document.getElementById('editSourceSetId').value;
+    const newTitle = (document.getElementById('editSourceTitle').value || '').trim();
+    const newSource = (document.getElementById('editSourceText').value || '').trim();
+    if (!setId || !newTitle || !newSource) return;
+
+    if (saveEditBtn) saveEditBtn.disabled = true;
+    try {
+      practiceMetaOverrides[setId] = { title: newTitle, source: newSource };
+      try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (ex) {}
+      if (IS_GAS) {
+        const res = await gasCall('apiSavePracticeMetaOverrides', currentUser.username, practiceMetaOverrides);
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Không lưu được lên máy chủ');
+        if (res.practiceMetaOverrides) practiceMetaOverrides = res.practiceMetaOverrides;
+      }
+      renderPracticeGrid();
+      closeEditFn();
+      showToast('Đã cập nhật Tên đề & Nguồn đề!');
+    } catch (err) {
+      showToast('Lỗi lưu nguồn đề: ' + (err && err.message ? err.message : String(err)));
+    } finally {
+      if (saveEditBtn) saveEditBtn.disabled = false;
+    }
+  });
+})();
 
 if (practiceCategoryFilter) {
   practiceCategoryFilter.addEventListener('change', renderPracticeGrid);
@@ -24358,6 +24699,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
@@ -24597,6 +24942,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
@@ -24854,6 +25203,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
@@ -25093,6 +25446,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
@@ -25332,6 +25689,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
@@ -25589,6 +25950,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
@@ -25829,6 +26194,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
@@ -26068,6 +26437,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
@@ -26325,6 +26698,10 @@ document.addEventListener('touchend', (e) => {
         const res = await gasCall('apiLogin', s.u, pass);
         if (res && res.ok) {
           cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      if (res.practiceMetaOverrides && typeof res.practiceMetaOverrides === 'object') {
+        practiceMetaOverrides = res.practiceMetaOverrides;
+        try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
+      }
           applyExamGenLockUI(res.examGenLocked);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
