@@ -1,0 +1,25 @@
+{
+  "name": "LST EDU — Luyện đề TSA thông minh",
+  "short_name": "LST EDU",
+  "description": "Nền tảng luyện đề Đánh giá tư duy TSA (Toán học, Đọc hiểu, Khoa học) cùng trợ lý AI Shiba.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFFF",
+  "theme_color": "#C8102E",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

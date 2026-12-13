@@ -3411,7 +3411,88 @@ button, input, select, textarea {
   margin-right: 4px;
 }
 
+/* ===== MOBILE BOTTOM NAV & PWA INSTALL ===== */
+.install-app-btn {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--brand-red-border);
+  background: var(--brand-red-soft);
+  color: var(--brand-red);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.install-app-btn:hover { background: #FEE2E2; }
+.install-app-btn.hidden, .mobile-install-pill.hidden { display: none !important; }
+.mobile-install-pill {
+  display: none;
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 950;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-red-border);
+  background: rgba(255,255,255,0.96);
+  color: var(--brand-red);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(200,16,46,0.14);
+  cursor: pointer;
+}
+.mobile-bottom-nav { display: none; }
+.passage-body table { max-width: 100%; overflow-x: auto; display: block; }
+.tsa-fig-img, .question-svg-wrap svg { max-width: 100%; height: auto; }
+@media (max-width: 768px) {
+  .mobile-install-pill { display: inline-flex; align-items: center; gap: 4px; }
+  .main-content { padding-bottom: 72px !important; }
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 940;
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #E5E7EB;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .mbn-btn {
+    border: 0;
+    background: transparent;
+    color: #6B7280;
+    font-size: 10.5px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 2px;
+    cursor: pointer;
+  }
+  .mbn-btn.active { color: var(--brand-red); }
+  .mbn-ico { font-size: 16px; line-height: 1.1; }
+  .chat-home-container { padding: 54px 14px 24px !important; }
+  .greeting-title { font-size: 23px !important; }
+  .tsa-header { padding: 0 10px !important; height: 50px !important; }
+  .tsa-exam-code { display: none !important; }
+  .tsa-exam-title { font-size: 13px !important; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tsa-footer { padding: 8px 10px !important; }
+  .lr-wrap { padding: 12px !important; }
+}
 </style>
+<meta name="theme-color" content="#C8102E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LST EDU">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <!-- AUTH / LANDING SCREEN (MATCHING IMAGE 1 + PIXEL SHIBA IMAGE 2) -->
@@ -3427,6 +3508,7 @@ button, input, select, textarea {
         <span class="brand-wordmark"><span class="brand-lst">LST</span><span class="brand-edu">EDU</span></span>
       </div>
       <div class="landing-nav-actions">
+        <button type="button" class="landing-btn-outline" data-install-app>📲 Cài app</button>
         <button type="button" class="landing-btn-outline" onclick="document.getElementById('tabRegister').click();document.getElementById('regName').focus();">Đăng ký</button>
         <button type="button" class="landing-btn-red" onclick="document.getElementById('tabLogin').click();document.getElementById('loginUsername').focus();">Vào luyện đề</button>
       </div>
@@ -3673,6 +3755,7 @@ button, input, select, textarea {
             <span>Đăng xuất / Đổi tài khoản</span>
           </button>
         </div>
+        <button type="button" class="install-app-btn" data-install-app>📲 Cài về màn hình</button>
         <div class="user-card" id="userCard">
           <div class="user-avatar">
             <img class="shiba-pixel-img" width="34" height="34" alt="Shiba" style="border-radius:50%;background:#FFF7ED;padding:2px;" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAABiCAYAAADAzUhbAAAB80lEQVR42u3coU7DQACA4StZgkRWMIXCkQwBT8EbTCEwSAhieoKAxCBISHgDngIEJKBQqCEmkSQkxY8mvSzd7bZ+n17Tdvtz6e3aFlVVBcjdhq8AoYJQESoIFYSKUEGoIFSECkIFoSJUECpCBaGCUBEqCBWEilAhrV7uBzi93ot6TLY8eytW9UfowjkaUREqCBWEislUBsqti6gJSa6Tj9ljrT2f70t1GlERKgiVripyf+1k7J/hXeAPfxAqCBWhgslUkslTObxt3t/DSUi5v9b32ZEJlhEVoYJQESqYTFmJClarjKgIFYQKQiV4FCVn+ze/jZ95Oe0l3V/b+zSiglBBqLhGTS/2jqT+wfFc14J115WL3K5u28nzXUh915URFYSKUEGoENbsuf7pU9IDqpugzLtQEDvxa3e2eejuKRAqCBWhQrAyFefxM+5zRzthnhWmyWjUuF1/PP6/3bDF4484diMqCBWEilAhdHNlKuYZ/qWs9uQ62enIKpQRFaGCUHGNuorvnvq6+ln7H2Yw/SjkaURFqCBUhAomU0vxWu42ntzg/X6hj7WE+pfvzk4gvbTXiIpQQaggVIJHUWheffMlGFERKggVhIrJVL62zzdD4sc7KitMRlSECkKF4O4pjKggVBAqQgWhglARKggVhMpq+APCu4PaerOcyAAAAABJRU5ErkJggg==" />
@@ -3704,6 +3787,26 @@ button, input, select, textarea {
         <line x1="9" y1="3" x2="9" y2="21" />
       </svg>
     </button>
+
+    <button type="button" class="mobile-install-pill" data-install-app>📲 Cài app</button>
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Điều hướng nhanh">
+      <button type="button" class="mbn-btn active" data-view="chat"><span class="mbn-ico">💬</span><span>Shiba</span></button>
+      <button type="button" class="mbn-btn" data-view="create-exam"><span class="mbn-ico">✨</span><span>Tạo đề</span></button>
+      <button type="button" class="mbn-btn" data-view="practice-room"><span class="mbn-ico">📝</span><span>Phòng luyện</span></button>
+      <button type="button" class="mbn-btn" data-view="wrong-questions"><span class="mbn-ico">❌</span><span>Câu sai</span></button>
+      <button type="button" class="mbn-btn" data-view="history"><span class="mbn-ico">📊</span><span>Lịch sử</span></button>
+    </nav>
+    <div class="modal-backdrop hidden" id="installGuideModal" role="dialog" aria-modal="true">
+      <div class="modal-card" style="max-width:420px;padding:22px;">
+        <h3 style="margin:0 0 10px;font-size:17px;color:#111827;">📲 Cài LST EDU về màn hình chính</h3>
+        <p style="margin:0 0 10px;font-size:13.5px;color:#4B5563;line-height:1.55;">Cài xong web sẽ mở toàn màn hình như ứng dụng thật:</p>
+        <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:14px;">
+          <b>• Trên iPhone / iPad (Safari):</b><br>Bấm nút <b>Chia sẻ (□↑)</b> ở thanh dưới cùng → chọn <b>"Thêm vào MH chính"</b> → bấm <b>Thêm</b>.<br><br>
+          <b>• Trên Android (Chrome):</b><br>Bấm nút <b>⋮</b> góc trên phải → chọn <b>"Cài đặt ứng dụng"</b> hoặc <b>"Thêm vào màn hình chính"</b>.
+        </div>
+        <button type="button" class="btn-primary-red" style="width:100%;" onclick="document.getElementById('installGuideModal').classList.add('hidden')">Đã hiểu</button>
+      </div>
+    </div>
 
     <!-- Main Content Area -->
     <main class="main-content" id="mainContent">
@@ -4599,7 +4702,7 @@ logoutBtn.addEventListener('click', () => {
 
 // ===== VIEW NAVIGATION =====
 function switchView(viewName) {
-  document.querySelectorAll('.nav-item').forEach(btn => {
+  document.querySelectorAll('.nav-item, .mbn-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.view === viewName);
   });
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -5030,6 +5133,38 @@ function renderWrongQuestionsPage() {
 }
 
 // ===== CẢNH BÁO KHI ĐÓNG TAB LÚC ĐANG THI + GHI LỖI CLIENT =====
+// ===== PWA INSTALL & SERVICE WORKER =====
+let _deferredInstallPrompt = null;
+const _isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+function syncInstallBtns() {
+  document.querySelectorAll('[data-install-app]').forEach(b => b.classList.toggle('hidden', _isStandalone));
+}
+syncInstallBtns();
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  _deferredInstallPrompt = e;
+  syncInstallBtns();
+});
+window.addEventListener('appinstalled', () => {
+  _deferredInstallPrompt = null;
+  document.querySelectorAll('[data-install-app]').forEach(b => b.classList.add('hidden'));
+  showToast('✅ Đã cài LST EDU vào màn hình chính!');
+});
+document.querySelectorAll('[data-install-app]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    if (_deferredInstallPrompt) {
+      _deferredInstallPrompt.prompt();
+      const ch = await _deferredInstallPrompt.userChoice;
+      if (ch && ch.outcome === 'accepted') _deferredInstallPrompt = null;
+    } else {
+      document.getElementById('installGuideModal').classList.remove('hidden');
+    }
+  });
+});
+if ('serviceWorker' in navigator && !HAS_NATIVE_GAS && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
 window.addEventListener('beforeunload', (ev) => {
   if (tsaState && tsaState.exam && !tsaState.submitted && tsaState.timerHandle) {
     ev.preventDefault();
