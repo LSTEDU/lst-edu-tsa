@@ -19264,6 +19264,15 @@ function gradeSingleQuestion(q, idx) {
   return Boolean(ans) && String(ans).trim().toUpperCase().charAt(0) === right;
 }
 
+function prepBlankQuestionHtml(raw) {
+  let s = String(raw || '')
+    .replace(/\$([^$\n]*?)\s*(\[___+\]|_{3,})\s*([^$\n]*?)\$/g, (_, a, b, c) =>
+      (a.trim() ? '$' + a.trim() + '$ ' : '') + b + (c.trim() ? ' $' + c.trim() + '$' : '')
+    )
+    .replace(/,\s*ví dụ[^).]*?(?:\\approx|≈)[^).]*/gi, '');
+  return fixBareLatex(s);
+}
+
 function buildQuestionCardHtml(q, idx) {
   const qType = getQuestionType(q);
   const ans = tsaState.answers[idx];
