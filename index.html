@@ -4278,10 +4278,10 @@ button, input, select, textarea {
       </section>
 
       <!-- MODAL: ADMIN THÊM ĐỀ TỪ PDF VÀO PHÒNG LUYỆN -->
-      <div class="modal-backdrop hidden" id="adminAddPracticeModal">
-        <div class="modal-card" style="max-width:540px;width:94%;">
-          <div class="modal-head">
-            <h3>Thêm đề từ PDF vào Phòng luyện</h3>
+      <div class="modal-overlay hidden" id="adminAddPracticeModal" style="z-index:90;">
+        <div class="modal-card" style="max-width:540px;width:94%;padding:22px;max-height:90vh;overflow-y:auto;">
+          <div class="modal-head" style="padding:0 0 12px 0;border-bottom:1px solid #F3F4F6;margin-bottom:12px;">
+            <h3 style="margin:0;font-size:17px;">Thêm đề từ PDF vào Phòng luyện</h3>
             <button class="modal-close" id="closeAddPracticeModal" type="button">✕</button>
           </div>
           <form id="adminAddPracticeForm" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
@@ -4316,10 +4316,10 @@ button, input, select, textarea {
       </div>
 
       <!-- MODAL: ADMIN SỬA NGUỒN ĐỀ & TÊN ĐỀ -->
-      <div class="modal-backdrop hidden" id="adminEditSourceModal">
-        <div class="modal-card" style="max-width:440px;width:92%;">
-          <div class="modal-head">
-            <h3>Sửa thông tin &amp; Nguồn đề</h3>
+      <div class="modal-overlay hidden" id="adminEditSourceModal" style="z-index:90;">
+        <div class="modal-card" style="max-width:440px;width:92%;padding:22px;max-height:90vh;overflow-y:auto;">
+          <div class="modal-head" style="padding:0 0 12px 0;border-bottom:1px solid #F3F4F6;margin-bottom:12px;">
+            <h3 style="margin:0;font-size:17px;">Sửa thông tin &amp; Nguồn đề</h3>
             <button class="modal-close" id="closeEditSourceModal" type="button">✕</button>
           </div>
           <form id="adminEditSourceForm" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
