@@ -4352,6 +4352,7 @@ const HAS_NATIVE_GAS = typeof google !== 'undefined' && google.script && google.
 const IS_GAS = HAS_NATIVE_GAS || Boolean(GAS_EXEC_URL);
 const ACCOUNTS_KEY = 'aeck_accounts_v1';
 const SESSION_KEY = 'aeck_current_user_v1';
+const CLOUD_SESSION_KEY = 'lst_cloud_session_v1';
 const LOCAL_AI_CFG_KEY = 'lst_ai_config_v1';
 
 function gasCall(fnName, ...args) {
@@ -4653,6 +4654,7 @@ function logout() {
   currentUser = null;
   activeChatId = null;
   localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(CLOUD_SESSION_KEY);
   userMenu.classList.add('hidden');
   appShell.classList.add('hidden');
   authScreen.classList.remove('hidden');
@@ -4674,6 +4676,7 @@ loginForm.addEventListener('submit', async (e) => {
       const res = await gasCall('apiLogin', username, password);
       if (!res.ok) { showAuthError(res.error); return; }
       cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
       enterAppAsCloud(res.account, res.chats, res.exams);
       renderPracticeGrid();
       showToast('Xin chào, ' + res.account.name + '!');
@@ -4710,6 +4713,7 @@ registerForm.addEventListener('submit', async (e) => {
       const res = await gasCall('apiRegister', name, username, password, targetScore);
       if (!res.ok) { showAuthError(res.error); return; }
       cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+      try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
       enterAppAsCloud(res.account, res.chats, res.exams);
       renderPracticeGrid();
       showToast('Đã tạo tài khoản online cho ' + res.account.name + '!');
@@ -19416,15 +19420,8 @@ function renderTsaRoom() {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -19597,8 +19594,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
@@ -19642,15 +19653,8 @@ document.addEventListener('touchend', (e) => {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -19822,8 +19826,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
@@ -19885,15 +19903,8 @@ document.addEventListener('touchend', (e) => {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -20065,8 +20076,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
@@ -20109,15 +20134,8 @@ document.addEventListener('touchend', (e) => {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -20290,8 +20308,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
@@ -20335,15 +20367,8 @@ document.addEventListener('touchend', (e) => {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -20515,8 +20540,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
@@ -20578,15 +20617,8 @@ document.addEventListener('touchend', (e) => {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -20758,8 +20790,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
@@ -20803,15 +20849,8 @@ document.addEventListener('touchend', (e) => {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -20984,8 +21023,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
@@ -21029,15 +21082,8 @@ document.addEventListener('touchend', (e) => {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -21209,8 +21255,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
@@ -21272,15 +21332,8 @@ document.addEventListener('touchend', (e) => {
     finishRunnerBtn.textContent = tsaState.submitted ? '‹ Mở bảng điểm' : '‹ Mở menu / Nộp bài';
   } else {
     const idx = tsaState.currentIdx;
-    if (tsaState.submitted) {
-      const ok = gradeSingleQuestion(tsaState.items[idx], idx);
-      tsaFooterCenter.innerHTML = `<span class="tsa-status-badge ${ok ? 'ok' : 'bad'}">Câu ${idx + 1}: ${ok ? '✓ Đúng' : '✕ Sai'}</span>`;
-      finishRunnerBtn.classList.add('hidden');
-    } else {
-      tsaFooterCenter.innerHTML = `<span style="font-size:12.5px;color:#6B7280;">Câu ${idx + 1} / ${tsaState.items.length}</span>`;
-      finishRunnerBtn.classList.remove('hidden');
-      finishRunnerBtn.textContent = 'Nộp bài';
-    }
+    tsaFooterCenter.innerHTML = '';
+    finishRunnerBtn.classList.add('hidden');
   }
 
   renderTsaSidebar();
@@ -21452,8 +21505,22 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ===== INIT =====
-(function initApp() {
+(async function initApp() {
   if (IS_GAS) {
+    try {
+      const rawS = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (rawS) {
+        const s = JSON.parse(rawS);
+        const pass = decodeURIComponent(escape(atob(s.p || '')));
+        const res = await gasCall('apiLogin', s.u, pass);
+        if (res && res.ok) {
+          cloudPracticeExams = Array.isArray(res.practiceExams) ? res.practiceExams : [];
+          enterAppAsCloud(res.account, res.chats, res.exams);
+          renderPracticeGrid();
+          return;
+        }
+      }
+    } catch (e) {}
     authScreen.classList.remove('hidden');
     appShell.classList.add('hidden');
     return;
