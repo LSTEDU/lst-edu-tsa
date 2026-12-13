@@ -4393,7 +4393,7 @@ button, input, select, textarea {
         </button>
       </div>
       <form id="aiConfigForm" class="modal-body">
-        <div class="form-row-2">
+        <div class="form-row-2" style="display:none;">
           <div class="form-group">
             <label for="cfgApiKey">Gemini API Key</label>
             <input type="password" id="cfgApiKey" placeholder="AIzaSy..." autocomplete="off" />
@@ -4444,12 +4444,12 @@ button, input, select, textarea {
             </div>
           </div>
         </div>
-        <div class="form-group">
+        <div class="form-group" style="display:none;">
           <label for="cfgSystemPrompt">System Prompt (Hướng dẫn tư duy ra đề TSA)</label>
           <textarea id="cfgSystemPrompt" rows="5" class="config-textarea" placeholder="Dán toàn bộ file hướng dẫn tư duy ra đề của bạn vào đây..."></textarea>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" style="display:none;">
           <div class="label-row-between">
             <label for="cfgSampleExams">Kho đề mẫu huấn luyện (hỗ trợ PDF, TXT, MD — chọn tối đa 10 file)</label>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -4467,7 +4467,7 @@ button, input, select, textarea {
           <textarea id="cfgSampleExams" rows="2" class="config-textarea" placeholder="Ghi chú thêm hoặc dán nhanh đề mẫu dạng chữ (không bắt buộc nếu đã tải file PDF ở trên)..."></textarea>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" style="display:none;">
           <label for="cfgTrainedBrain">Bộ não đã học (AI tự nhớ vĩnh viễn — không cần đọc lại 10 file mỗi lần tạo đề)</label>
           <textarea id="cfgTrainedBrain" rows="4" class="config-textarea" placeholder="Bấm nút '🧠 Học đề mẫu (Lưu bộ não)' ở trên sau khi tải PDF — AI sẽ tự đúc kết ma trận & phong cách ra đề lưu vào đây..."></textarea>
         </div>
@@ -18118,7 +18118,7 @@ async function sendMessage() {
     if (IS_GAS) {
       const imgArg = imgPayload ? { base64: imgPayload.base64, mimeType: imgPayload.mimeType } : null;
       const res = await gasCall('apiChatWithShiba', displayMsg, modeLabel.textContent, historyForAi, imgArg);
-      reply = res.ok ? res.reply : `⚠️ ${res.error}`;
+      reply = res.ok ? (res.reply + ((currentUser && currentUser.isAdmin && res.modelUsed) ? `\n\n— Model: ${res.modelUsed}` : '')) : `⚠️ ${res.error}`;
     } else {
       const cfg = getLocalAiConfig();
       if (!cfg.apiKey) {
@@ -19568,7 +19568,7 @@ function renderTsaRoom() {
     try {
       if (IS_GAS) {
         const res = await gasCall('apiChatWithShiba', ctxPrompt, 'qchat', [], null);
-        reply = (res && res.ok && res.reply) ? res.reply : ('Không gọi được AI: ' + ((res && res.error) || 'Vui lòng kiểm tra cấu hình AI.'));
+        reply = (res && res.ok && res.reply) ? (res.reply + ((currentUser && currentUser.isAdmin && res.modelUsed) ? `\n\n— Model: ${res.modelUsed}` : '')) : ('Không gọi được AI: ' + ((res && res.error) || 'Vui lòng kiểm tra cấu hình AI.'));
       } else { reply = 'Chế độ offline chưa kết nối AI.'; }
     } catch (err) { reply = 'Lỗi kết nối AI: ' + String(err && err.message ? err.message : err); }
     tsaState.qChats[idx].push({ role: 'ai', text: reply });
