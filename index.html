@@ -4415,6 +4415,35 @@ button, input, select, textarea {
           </div>
         </div>
 
+
+        <div style="border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px;background:#F9FAFB;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px;">API 2 — OpenAI-Compatible (100milionseek / DeepSeek / OpenRouter — tách riêng)</div>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="cfgExtBaseUrl">Base URL</label>
+              <input type="text" id="cfgExtBaseUrl" placeholder="https://100milionseek.top/v1" autocomplete="off" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="cfgExtModelId">Model ID</label>
+              <input type="text" id="cfgExtModelId" placeholder="deepseek-v4.1-flash-free" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="cfgExtApiKey">API Key (API 2)</label>
+              <input type="password" id="cfgExtApiKey" placeholder="hms-..." autocomplete="off" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="cfgApiPriority">Thứ tự ưu tiên 2 API</label>
+              <select id="cfgApiPriority">
+                <option value="gemini_first">Ưu tiên Gemini → hết quota sang API 2</option>
+                <option value="ext_first">Ưu tiên API 2 → lỗi sang Gemini</option>
+                <option value="ext_only">Chỉ dùng API 2 (100milionseek...)</option>
+                <option value="gemini_only">Chỉ dùng Gemini</option>
+              </select>
+            </div>
+          </div>
+        </div>
         <div class="form-group">
           <label for="cfgSystemPrompt">System Prompt (Hướng dẫn tư duy ra đề TSA)</label>
           <textarea id="cfgSystemPrompt" rows="5" class="config-textarea" placeholder="Dán toàn bộ file hướng dẫn tư duy ra đề của bạn vào đây..."></textarea>
@@ -18458,6 +18487,11 @@ async function openAiConfigModal() {
         cfgApiKey.placeholder = res.hasApiKey ? 'Đã lưu API Key (để trống nếu giữ nguyên)' : 'AIzaSy...';
         setModelSelectValue(res.model || 'gemini-4-hydrogen');
         cfgSystemPrompt.value = res.systemPrompt || '';
+        document.getElementById('cfgExtBaseUrl').value = res.extBaseUrl || 'https://100milionseek.top/v1';
+        document.getElementById('cfgExtModelId').value = res.extModelId || 'deepseek-v4.1-flash-free';
+        document.getElementById('cfgExtApiKey').value = '';
+        document.getElementById('cfgExtApiKey').placeholder = res.hasExtApiKey ? 'Đã lưu Key API 2 (để trống nếu giữ nguyên)' : 'hms-...';
+        document.getElementById('cfgApiPriority').value = res.apiPriority || 'gemini_first';
         cfgTrainedBrain.value = res.trainedBrain || '';
         hydrateSampleExamsUI(res.sampleExamsText || '');
       } else {
@@ -18699,7 +18733,11 @@ aiConfigForm.addEventListener('submit', async (e) => {
     model: cfgModelCustom.value.trim() || cfgModel.value,
     systemPrompt: cfgSystemPrompt.value,
     trainedBrain: cfgTrainedBrain.value,
-    sampleExamsText: combinedSamples
+    sampleExamsText: combinedSamples,
+    extBaseUrl: document.getElementById('cfgExtBaseUrl').value.trim(),
+    extModelId: document.getElementById('cfgExtModelId').value.trim(),
+    extApiKey: document.getElementById('cfgExtApiKey').value.trim(),
+    apiPriority: document.getElementById('cfgApiPriority').value
   };
 
   try {
