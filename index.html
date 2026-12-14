@@ -5473,14 +5473,24 @@ function applyExamGenLockUI(locked) {
   const tb = document.getElementById('toggleExamLockBtn');
   if (b1) b1.classList.toggle('hidden', !examGenLocked);
   if (b2) b2.classList.toggle('hidden', !examGenLocked);
-  if (tb) tb.textContent = examGenLocked ? '🔓 Mở lại Tạo đề' : '🔒 Tạm khóa Tạo đề';
+  if (tb) {
+    tb.textContent = examGenLocked ? '🔒 Đang khóa Tạo đề (Bấm để mở)' : '🔒 Tạm khóa Tạo đề';
+    tb.style.background = examGenLocked ? '#fee2e2' : '';
+    tb.style.borderColor = examGenLocked ? '#ef4444' : '';
+    tb.style.color = examGenLocked ? '#b91c1c' : '';
+  }
 }
 
 let aiGenPaused = false;
 function applyAiGenPauseUI(paused) {
   aiGenPaused = Boolean(paused);
   const tb = document.getElementById('toggleAiPauseBtn');
-  if (tb) tb.textContent = aiGenPaused ? '▶️ Bật lại AI tạo đề' : '⏸️ Tạm ngừng AI (Kho LST)';
+  if (tb) {
+    tb.textContent = aiGenPaused ? '⏸️ Tạm ngừng AI: ĐÃ BẬT (Kho LST)' : '▶️ Tạm ngừng AI: ĐÃ TẮT';
+    tb.style.background = aiGenPaused ? '#fef3c7' : '';
+    tb.style.borderColor = aiGenPaused ? '#f59e0b' : '';
+    tb.style.color = aiGenPaused ? '#b45309' : '';
+  }
 }
 
 function getPendingExamKey() {
@@ -23907,11 +23917,14 @@ newExamSubject.addEventListener('change', () => {
 });
 
 function openCreateModal() {
-  if (examGenLocked) {
+  const isAdmin = Boolean(currentUser && currentUser.isAdmin);
+  if (examGenLocked && !isAdmin) {
     showToast('Chức năng Tạo đề AI hiện đang tạm bảo trì. Vui lòng thử lại sau!');
     return;
   }
-  aiGenerateStatus.textContent = '';
+  aiGenerateStatus.textContent = (examGenLocked && isAdmin)
+    ? '⚠️ Chức năng Tạo đề đang khóa với học viên (Admin vẫn tạo đề bình thường).'
+    : '';
   updateCreateSummary();
   createExamModal.classList.remove('hidden');
 }
@@ -24301,6 +24314,11 @@ async function executeCreateExamRequest(req) {
 
 createExamForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const isAdmin = Boolean(currentUser && currentUser.isAdmin);
+  if (examGenLocked && !isAdmin) {
+    showToast('Chức năng Tạo đề AI hiện đang tạm bảo trì. Vui lòng thử lại sau!');
+    return;
+  }
   const req = {
     source: 'Trợ lí Shiba · Hệ thống LST EDU',
     subject: newExamSubject.value,
@@ -24398,7 +24416,7 @@ if (_tbLockEl) _tbLockEl.addEventListener('click', async () => {
     const res = await gasCall('apiToggleExamGenLock', currentUser.username, !examGenLocked);
     if (!res || !res.ok) { showToast((res && res.error) || 'Không đổi được trạng thái khóa.'); return; }
     applyExamGenLockUI(res.examGenLocked);
-    showToast(res.examGenLocked ? '🔒 Đã tạm khóa Tạo đề (hiện Đang bảo trì)' : '🔓 Đã mở lại chức năng Tạo đề');
+    showToast(res.examGenLocked ? '🔒 ĐÃ BẬT khóa Tạo đề (Chỉ Admin vẫn tạo được đề; học viên thấy Đang bảo trì)' : '🔓 ĐÃ TẮT khóa Tạo đề (Mọi học viên tạo đề bình thường)');
   } catch (err) { showToast('Lỗi kết nối: ' + err.message); } finally { _tbLockEl.disabled = false; }
 });
 const _tbPauseEl = document.getElementById('toggleAiPauseBtn');
@@ -24409,7 +24427,7 @@ if (_tbPauseEl) _tbPauseEl.addEventListener('click', async () => {
     const res = await gasCall('apiToggleAiGenPause', currentUser.username, !aiGenPaused);
     if (!res || !res.ok) { showToast((res && res.error) || 'Không đổi được trạng thái AI tạo đề.'); return; }
     applyAiGenPauseUI(res.aiGenPaused);
-    showToast(res.aiGenPaused ? '⏸️ Đã tạm ngừng AI tạo đề (lấy 100% từ kho LST)' : '▶️ Đã bật lại AI tạo đề');
+    showToast(res.aiGenPaused ? '⏸️ ĐÃ BẬT tạm ngừng AI tạo đề (hệ thống chỉ lấy 100% từ kho LST)' : '▶️ ĐÃ TẮT tạm ngừng AI tạo đề (AI hoạt động bình thường)');
   } catch (err) { showToast('Lỗi kết nối: ' + err.message); } finally { _tbPauseEl.disabled = false; }
 });
 document.getElementById('openAiConfigHeaderBtn').addEventListener('click', openAiConfigModal);
