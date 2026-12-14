@@ -24165,13 +24165,13 @@ async function executeCreateExamRequest(req) {
       // Admin Tạm ngừng AI tạo đề -> 100% từ kho LST, tự căn chỉnh theo giới hạn số câu từng phần thi
       let advTarget = 0, stdTarget = 0;
       if (isHard) {
-        // Khó hơn: 29 câu nâng cao (đề 40), còn lại trong kho 600; co giãn tỉ lệ cho 20/10/5 câu
+        // Khó hơn (~80% độ nặng của Siêu khó): Toán 32/40 (80%), Khoa học 35/40 (7 cụm tròn), Đọc hiểu 10 super + 10 adv/std
         if (req.count >= 40) {
-          advTarget = req.subject.includes('Khoa') ? 30 : 29;
+          advTarget = req.subject.includes('Khoa') ? 35 : 32;
         } else if (req.count >= 20) {
-          advTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 15 : 15);
+          advTarget = req.subject.includes('Đọc') ? 16 : (req.subject.includes('Khoa') ? 15 : 16);
         } else {
-          advTarget = Math.max(1, Math.round(req.count * 29 / 40));
+          advTarget = Math.max(1, Math.round(req.count * 0.8));
         }
         stdTarget = Math.max(0, req.count - advTarget);
       } else {
@@ -24191,17 +24191,17 @@ async function executeCreateExamRequest(req) {
       const stdPart = pickFromLstBank(req.subject, stdTarget, req.topic, new Set(), LST_QUESTION_BANK);
       bankItems = stdPart.concat(advPart);
     } else if (isHard) {
-      // Khó hơn (có AI): lấy 25-27 câu Nâng cao + ~8 câu kho 600+ chuẩn, phần còn lại AI soạn
+      // Khó hơn (có AI, ~80% độ nặng của Siêu khó): 28 câu Nâng cao/Siêu khó (Khoa học 25) + 4-5 câu Kho Chuẩn + phần còn lại AI soạn mức Khó
       let advTarget = 0, stdTarget = 0;
       if (req.count >= 40) {
-        advTarget = req.subject.includes('Khoa') ? 25 : (25 + Math.floor(Math.random() * 3));
-        stdTarget = req.subject.includes('Khoa') ? 10 : 8;
+        advTarget = req.subject.includes('Khoa') ? 25 : 28;
+        stdTarget = req.subject.includes('Khoa') ? 5 : 4;
       } else if (req.count >= 20) {
-        advTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 15 : 13);
-        stdTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 5 : 4);
+        advTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 15 : 14);
+        stdTarget = req.subject.includes('Đọc') ? 0 : (req.subject.includes('Khoa') ? 0 : 2);
       } else {
         advTarget = Math.max(1, Math.round(req.count * 0.8));
-        stdTarget = Math.max(0, req.count - advTarget);
+        stdTarget = 0;
       }
       const advPart = pickFromLstBank(req.subject, advTarget, req.topic, new Set(), LST_ADV_BANK);
       const stdPart = pickFromLstBank(req.subject, stdTarget, req.topic, new Set(), LST_QUESTION_BANK);
