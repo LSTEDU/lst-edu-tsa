@@ -2573,7 +2573,7 @@ button, input, select, textarea {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: #F5F6F8;
+  background: #FAFAFA;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2638,10 +2638,10 @@ button, input, select, textarea {
 @media (max-width: 820px){.lr-grid2{grid-template-columns:1fr}.lr-hero .lr-shiba{width:76px;opacity:.55}.lr-hero h2,.lr-hero p{padding-right:0}.lr-topic{grid-template-columns:minmax(0,1fr) 70px 40px 36px}.lh-stats{grid-template-columns:repeat(2,1fr);row-gap:12px}}
 
 .tsa-header {
-  height: 56px;
+  height: 62px;
   background: #FFFFFF;
-  border-bottom: 1px solid #E5E7EB;
-  padding: 0 20px;
+  border-bottom: 1px solid #F1F5F9;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2665,17 +2665,17 @@ button, input, select, textarea {
   flex-shrink: 0;
 }
 .tsa-exam-title {
-  font-size: 14.5px;
+  font-size: 18px;
   font-weight: 700;
-  color: #111827;
+  color: #1F2937;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .tsa-exam-code {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  color: var(--brand-red);
+  color: #DC2626;
   flex-shrink: 0;
 }
 .tsa-header-right {
@@ -2737,20 +2737,21 @@ button, input, select, textarea {
   width: 50%;
   padding: 18px 22px;
   overflow-y: auto;
-  background: #F8F9FA;
+  background: #FAFAFA;
 }
 
 /* Single-question mode (Math) */
 .tsa-single-main {
   flex: 1;
-  padding: 22px 26px;
+  padding: 20px 24px;
   overflow-y: auto;
+  background: #FAFAFA;
 }
 .tsa-sidebar {
-  width: 310px;
+  width: 396px;
   background: #FFFFFF;
   border-left: 1px solid #E5E7EB;
-  padding: 18px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2769,27 +2770,27 @@ button, input, select, textarea {
 
 .tsa-q-card {
   background: #FFFFFF;
-  border: 1px solid #EAECEF;
-  border-radius: 12px;
-  padding: 16px 18px;
+  border: 1px solid #F1F5F9;
+  border-radius: 10px;
+  padding: 18px 22px;
   margin-bottom: 14px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 .tsa-q-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 .tsa-q-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: #F3F4F6;
-  color: #374151;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #F2F2F2;
+  color: #262626;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 17px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2804,17 +2805,24 @@ button, input, select, textarea {
   color: #262626;
 }
 .tsa-flag-btn {
+  width: 36px;
+  height: 36px;
   border: none;
-  background: transparent;
-  color: #CBD5E1;
+  background: #F8F8F8;
+  color: #D5D5D5;
   cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
+  padding: 0;
+  border-radius: 50%;
   font-size: 15px;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.14s;
 }
-.tsa-flag-btn:hover { background: #FEF3C7; color: #D97706; }
-.tsa-flag-btn.flagged { color: #F59E0B; }
+.tsa-flag-btn:hover { background: #FFF7E6; color: #FA8C16; }
+.tsa-flag-btn.flagged { background: #FFF7E6; color: #FA8C16; }
 
 /* TSA Option Controls (Circle for MCQ, Rounded Square for Multi) */
 .tsa-opt-list { display: flex; flex-direction: column; gap: 9px; }
@@ -2834,16 +2842,16 @@ button, input, select, textarea {
 .tsa-opt-item:hover { background: #F8FAFC; }
 .tsa-opt-item input { display: none; }
 .tsa-opt-dot {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: #E5E7EB;
-  border: 2px solid #E5E7EB;
+  background: #E8E8E8;
+  border: 2px solid #E8E8E8;
   flex-shrink: 0;
   transition: all 0.14s;
 }
 .tsa-opt-dot.square { border-radius: 5px; }
-.tsa-opt-item.selected .tsa-opt-dot { background: #2563EB; border-color: #2563EB; }
+.tsa-opt-item.selected .tsa-opt-dot { background: #1890FF; border-color: #1890FF; }
 .tsa-opt-item.correct .tsa-opt-dot { background: #16A34A; border-color: #16A34A; }
 .tsa-opt-item.missed .tsa-opt-dot { background: #FFFFFF; border-color: #16A34A; }
 .tsa-opt-item.wrong .tsa-opt-dot { background: #C8102E; border-color: #C8102E; }
@@ -2871,16 +2879,16 @@ button, input, select, textarea {
 }
 .tsa-tf-table td.tf-cell { text-align: center; }
 .tsa-tf-circle {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: #E5E7EB;
-  border: 2px solid #E5E7EB;
+  background: #E8E8E8;
+  border: 2px solid #E8E8E8;
   display: inline-block;
   cursor: pointer;
   vertical-align: middle;
 }
-.tsa-tf-circle.selected { background: #2563EB; border-color: #2563EB; }
+.tsa-tf-circle.selected { background: #1890FF; border-color: #1890FF; }
 .tsa-tf-circle.correct { background: #16A34A; border-color: #16A34A; }
 .tsa-tf-circle.wrong { background: #C8102E; border-color: #C8102E; }
 
@@ -3016,13 +3024,54 @@ button, input, select, textarea {
   margin-bottom: 6px;
 }
 .tsa-info-row strong { color: #111827; }
+.tsa-lab-timer-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+.tsa-lab-timer-box {
+  flex: 1;
+  background: #F5F5F5;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.tsa-lab-timer-lbl {
+  font-size: 11px;
+  color: #4B5563;
+  line-height: 1.2;
+}
+.tsa-lab-clock {
+  font-size: 23px;
+  font-weight: 600;
+  color: #1C3664;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.tsa-lab-submit {
+  background: #CE1628;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 0 22px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.tsa-lab-submit:hover { background: #A50D26; }
 .tsa-legend-row {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 12px 0;
-  font-size: 12px;
-  color: #6B7280;
+  font-size: 13px;
+  color: #23282C;
 }
 .tsa-legend-dot {
   width: 24px;
@@ -3031,44 +3080,47 @@ button, input, select, textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 600;
 }
-.tsa-legend-dot.gray { background: #F1F5F9; color: #64748B; }
-.tsa-legend-dot.green { background: #DCFCE7; color: #15803D; }
-.tsa-legend-dot.red { background: #FEE2E2; color: #B91C1C; }
-.tsa-legend-dot.amber { background: #FEF3C7; color: #B45309; border: 1px solid #F59E0B; }
+.tsa-legend-dot.gray { background: #F2F2F2; color: #8C8C8C; }
+.tsa-legend-dot.blue { background: #1890FF; color: #FFFFFF; }
+.tsa-legend-dot.green { background: #2EB553; color: #FFFFFF; }
+.tsa-legend-dot.red { background: #CE1628; color: #FFFFFF; }
+.tsa-legend-dot.amber { background: #FFFFFF; color: #FA8C16; border: 1.5px solid #FA8C16; }
 
 .tsa-num-grid {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
-  margin-top: 10px;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 7px;
+  margin-top: 12px;
 }
 .tsa-num-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  border: 1.5px solid transparent;
-  background: #F1F5F9;
-  color: #475569;
-  font-size: 11.5px;
-  font-weight: 700;
+  border: 1.5px solid #F2F2F2;
+  background: #F2F2F2;
+  color: #8C8C8C;
+  font-family: 'Roboto', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.12s;
 }
-.tsa-num-btn.answered { background: #DBEAFE; color: #1D4ED8; }
-.tsa-num-btn.correct { background: #DCFCE7; color: #15803D; }
-.tsa-num-btn.wrong { background: #FEE2E2; color: #B91C1C; }
-.tsa-num-btn.flagged { border-color: #F59E0B; }
-.tsa-num-btn.active { border-color: #111827; box-shadow: 0 0 0 2px rgba(17,24,39,0.12); }
+.tsa-num-btn.answered { background: #1890FF; border-color: #1890FF; color: #FFFFFF; }
+.tsa-num-btn.correct { background: #2EB553; border-color: #2EB553; color: #FFFFFF; }
+.tsa-num-btn.wrong { background: #CE1628; border-color: #CE1628; color: #FFFFFF; }
+.tsa-num-btn.flagged { border-color: #FA8C16; }
+.tsa-num-btn.active { background: #0E2142; border-color: #0E2142; color: #FFFFFF; font-weight: 600; }
 
 .tsa-progress-foot {
   border-top: 1px solid #F1F5F9;
-  padding-top: 12px;
-  margin-top: 14px;
+  padding-top: 14px;
+  margin-top: 16px;
 }
 .tsa-prog-bar {
   height: 6px;
@@ -3079,52 +3131,54 @@ button, input, select, textarea {
 }
 .tsa-prog-fill {
   height: 100%;
-  background: #16A34A;
+  background: #CE1628;
   transition: width 0.2s;
 }
 .tsa-conn-dot {
-  font-size: 11.5px;
-  color: #15803D;
+  font-size: 13px;
+  color: #4DD077;
   display: flex;
   align-items: center;
   gap: 6px;
+  font-weight: 500;
 }
 
 /* Footer Navigation Bar */
 .tsa-footer {
-  height: 58px;
+  height: 64px;
   background: #FFFFFF;
   border-top: 1px solid #E5E7EB;
-  padding: 0 20px;
+  padding: 0 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
 }
-.tsa-footer-nav { display: flex; align-items: center; gap: 8px; }
+.tsa-footer-nav { display: flex; align-items: center; gap: 10px; }
 .tsa-nav-prev {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
-  border: 1px solid #E5E7EB;
-  background: #F3F4F6;
+  border: 1px solid #D1D5DB;
+  background: #F0F0F0;
   color: #374151;
+  font-size: 18px;
   font-weight: 700;
   cursor: pointer;
 }
 .tsa-nav-next {
-  height: 36px;
-  padding: 0 16px;
+  height: 44px;
+  padding: 0 22px;
   border-radius: 8px;
   border: none;
-  background: #1E3A5F;
+  background: #132768;
   color: #FFFFFF;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
-.tsa-nav-next:hover { background: #172E4D; }
+.tsa-nav-next:hover { background: #192752; }
 .tsa-footer-center {
   display: flex;
   align-items: center;
@@ -3209,7 +3263,9 @@ button, input, select, textarea {
     cursor: pointer;
   }
   .tsa-mob-split-btn.active { background: var(--brand-red); color: #fff; border-color: var(--brand-red); }
-  .tsa-sidebar { width: 100%; max-width: 320px; }
+  .tsa-sidebar { width: 100%; max-width: 350px; }
+  .tsa-num-grid { grid-template-columns: repeat(8, 1fr); }
+  .tsa-footer { padding: 0 12px; height: 58px; }
 }
 
 /* AI Training Button & Config Modal */
@@ -24562,20 +24618,35 @@ function renderTsaSidebar() {
     ? (tsaState.groups[tsaState.currentIdx]?.indices || [])
     : [tsaState.currentIdx];
 
+  const curTimerStr = (typeof tsaTimerText !== 'undefined' && tsaTimerText && tsaTimerText.textContent) ? tsaTimerText.textContent : '60:00';
+  const timerSubmitRow = !tsaState.submitted
+    ? `<div class="tsa-lab-timer-row">
+         <div class="tsa-lab-timer-box">
+           <span class="tsa-lab-timer-lbl">Thời gian còn lại</span>
+           <span class="tsa-lab-clock" id="tsaSidebarClock">${escapeHtml(curTimerStr)}</span>
+         </div>
+         <button type="button" class="tsa-lab-submit" id="sidebarSubmitBtn">Nộp bài</button>
+       </div>`
+    : '';
+
   tsaSidebar.innerHTML = `
     <div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <div class="tsa-info-title" style="margin:0;">Thông tin thí sinh</div>
+        <div class="tsa-info-title" style="margin:0;font-size:16px;color:rgba(0,0,0,0.85);">Thông tin thí sinh</div>
         ${tsaState.isSplit ? '<button type="button" class="tsa-back-btn" id="closeDrawerBtn" style="padding:3px 8px;font-size:11.5px;">Đóng ✕</button>' : ''}
       </div>
       <div class="tsa-info-row"><span>Họ tên</span><strong>${escapeHtml(stuName)}</strong></div>
       <div class="tsa-info-row"><span>Mã dự thi</span><strong>${escapeHtml(stuCode)}</strong></div>
 
+      ${timerSubmitRow}
+
       <div class="tsa-legend-row">
         <span>Chỉ thị màu sắc:</span>
         <span class="tsa-legend-dot gray" title="Chưa làm">${undoneCount}</span>
-        <span class="tsa-legend-dot green" title="${tsaState.submitted ? 'Đúng' : 'Đã làm'}">${tsaState.submitted ? correctCount : doneCount}</span>
-        ${tsaState.submitted ? `<span class="tsa-legend-dot red" title="Sai">${wrongCount}</span>` : ''}
+        ${tsaState.submitted
+          ? `<span class="tsa-legend-dot green" title="Đúng">${correctCount}</span><span class="tsa-legend-dot red" title="Sai">${wrongCount}</span>`
+          : `<span class="tsa-legend-dot blue" title="Đã trả lời">${doneCount}</span>`
+        }
         <span class="tsa-legend-dot amber" title="Đánh dấu">${flagCount}</span>
       </div>
 
@@ -24599,11 +24670,20 @@ function renderTsaSidebar() {
       <div class="tsa-prog-bar"><div class="tsa-prog-fill" style="width:${tsaState.submitted ? Math.round((correctCount / Math.max(1, total)) * 100) : pct}%"></div></div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
         <span class="tsa-conn-dot">● Đã kết nối máy chủ</span>
-        <span style="font-size:11.5px;color:#6B7280;">${pct}%</span>
+        <span style="font-size:12px;color:#4B5563;font-weight:600;">${pct}%</span>
       </div>
-      ${!tsaState.submitted ? `<button type="button" class="tsa-menu-submit-btn" id="sidebarSubmitBtn" style="width:100%;margin-top:12px;">Nộp bài & Chấm điểm</button>` : ''}
     </div>
   `;
+
+  if (typeof tsaTimerText !== 'undefined' && tsaTimerText && !tsaTimerText._labSyncObserved) {
+    tsaTimerText._labSyncObserved = true;
+    try {
+      new MutationObserver(() => {
+        const clk = document.getElementById('tsaSidebarClock');
+        if (clk) clk.textContent = tsaTimerText.textContent;
+      }).observe(tsaTimerText, { childList: true, characterData: true, subtree: true });
+    } catch (e) {}
+  }
 
   tsaSidebar.querySelectorAll('[data-jump]').forEach(btn => {
     btn.addEventListener('click', () => {
