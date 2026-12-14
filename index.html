@@ -1276,6 +1276,156 @@ button, input, select, textarea {
   text-decoration: underline;
 }
 
+/* ===== TSA PRACTICE RESULT MODAL (DESKTOP + MOBILE) ===== */
+.tsa-res-card {
+  max-width: 720px;
+  width: 94%;
+  background: #FFFFFF;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  overflow: hidden;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.tsa-res-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid #F1F5F9;
+}
+.tsa-res-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #1F2937;
+  line-height: 1.35;
+}
+.tsa-res-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #9CA3AF;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.tsa-res-close:hover { background: #6B7280; }
+.tsa-res-body {
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+}
+.tsa-res-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.tsa-score-box {
+  background: #FFF1F3;
+  border-radius: 12px;
+  padding: 20px 18px 18px;
+}
+.tsa-score-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.tsa-score-left {
+  text-align: center;
+  min-width: 96px;
+}
+.tsa-score-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 4px;
+}
+.tsa-score-val {
+  font-size: 36px;
+  font-weight: 800;
+  color: #C8102E;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+.tsa-score-right {
+  flex: 1;
+  font-size: 12.5px;
+  color: #374151;
+  line-height: 1.65;
+}
+.tsa-score-right-title {
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 2px;
+}
+.tsa-cert-btn {
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: #C8102E;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 11px 14px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: background 0.15s;
+}
+.tsa-cert-btn:hover { background: #A50D26; }
+.tsa-info-col {
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.65;
+}
+.tsa-info-heading {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 10px 0;
+}
+.tsa-info-line {
+  margin-bottom: 7px;
+}
+.tsa-info-link {
+  color: #2563EB;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+.tsa-info-link:hover { text-decoration: underline; }
+.tsa-cert-sheet {
+  border: 2px solid #C8102E;
+  border-radius: 12px;
+  padding: 20px;
+  background: linear-gradient(180deg, #FFFDFD 0%, #FFF5F6 100%);
+  text-align: center;
+}
+@media (max-width: 720px) {
+  .tsa-res-card { width: 92%; border-radius: 16px; }
+  .tsa-res-head { padding: 16px 18px 12px; }
+  .tsa-res-title { font-size: 16px; }
+  .tsa-res-body { padding: 16px 18px 22px; }
+  .tsa-res-grid { grid-template-columns: 1fr; gap: 18px; }
+  .tsa-score-top { gap: 14px; }
+  .tsa-score-val { font-size: 32px; }
+}
+
 .btn-action {
   border: none;
   border-radius: 8px;
@@ -4366,6 +4516,17 @@ button, input, select, textarea {
               <button type="submit" class="btn-pill-add" id="saveEditSourceBtn">Lưu thay đổi</button>
             </div>
           </form>
+        </div>
+      </div>
+
+      <!-- MODAL: XEM KẾT QUẢ BÀI THI TSA (PC & MOBILE) -->
+      <div class="modal-overlay hidden" id="tsaPracticeResultModal" style="z-index:95;">
+        <div class="tsa-res-card" role="dialog" aria-modal="true">
+          <div class="tsa-res-head">
+            <h3 class="tsa-res-title" id="tsaResModalTitle">Kết quả bài thi TSA</h3>
+            <button class="tsa-res-close" id="closeTsaResModal" type="button" aria-label="Đóng">✕</button>
+          </div>
+          <div class="tsa-res-body" id="tsaResModalBody"></div>
         </div>
       </div>
 
@@ -22394,7 +22555,8 @@ function renderPracticeGrid() {
               <div class="meta-row"><span class="meta-label">Tiến độ:</span><span class="pill-badge ${allDone ? 'status-done' : 'status-todo'}">Hoàn thành ${doneCount}/${parts.length} phần</span></div>
               <div class="meta-row"><span class="meta-label">Nguồn đề:</span><span class="meta-value">${escapeHtml(meta.source)} ${editBtn}</span></div>
             </div>
-            <div class="exam-card-footer">
+            <div class="exam-card-footer has-result">
+              <button class="result-link" type="button" data-open-tsa-result="${set.id}">Xem kết quả</button>
               <button class="btn-action btn-red" data-open-set="${set.id}">Vào kíp thi (${doneCount}/${parts.length})</button>
             </div>
           </article>
@@ -22419,10 +22581,13 @@ function renderPracticeGrid() {
       : '';
     const footerHtml = hasResult
       ? `<div class="exam-card-footer has-result">
-           <button class="result-link" data-paction="result" data-id="${ex.id}">Xem kết quả (${attempt.result || '0/0'})</button>
+           <button class="result-link" type="button" data-open-tsa-result="${ex.id}">Xem kết quả</button>
            <button class="btn-action btn-red" data-paction="run" data-id="${ex.id}">Làm lại</button>
          </div>`
-      : `<div class="exam-card-footer"><button class="btn-action btn-red" data-paction="run" data-id="${ex.id}">Vào phòng thi</button></div>`;
+      : `<div class="exam-card-footer has-result">
+           <button class="result-link" type="button" data-open-tsa-result="${ex.id}">Xem kết quả</button>
+           <button class="btn-action btn-red" data-paction="run" data-id="${ex.id}">Vào phòng thi</button>
+         </div>`;
     return `
       <article class="exam-card">
         <div class="exam-card-head">
@@ -22445,6 +22610,13 @@ function renderPracticeGrid() {
 
   practiceGrid.querySelectorAll('[data-open-set]').forEach(btn => {
     btn.addEventListener('click', () => openPracticeLobby(btn.dataset.openSet));
+  });
+
+  practiceGrid.querySelectorAll('[data-open-tsa-result]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTsaPracticeResultModal(btn.dataset.openTsaResult);
+    });
   });
 
   practiceGrid.querySelectorAll('[data-edit-source]').forEach(btn => {
@@ -22478,6 +22650,169 @@ function renderPracticeGrid() {
     });
   });
 }
+
+function parseTsaResultScore(att, fallbackTotal) {
+  const total = Number(fallbackTotal || 0);
+  if (!att || att.status !== 'Đã làm' || !att.result) return { correct: 0, total, done: false, dateStr: '' };
+  const m = String(att.result).match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+)/);
+  const c = m ? Number(m[1].replace(',', '.')) : 0;
+  const t = m ? Number(m[2]) : total;
+  return { correct: c, total: t || total, done: true, dateStr: att.shortDate || att.createdAt || '' };
+}
+
+function openTsaPracticeResultModal(itemId) {
+  const modal = document.getElementById('tsaPracticeResultModal');
+  const titleEl = document.getElementById('tsaResModalTitle');
+  const bodyEl = document.getElementById('tsaResModalBody');
+  if (!modal || !titleEl || !bodyEl) return;
+
+  const setObj = getAllPracticeSets().find(s => s && s.id === itemId);
+  const cloudObj = !setObj ? (cloudPracticeExams || []).find(x => x && x.id === itemId) : null;
+  const item = setObj || cloudObj;
+  if (!item) return;
+
+  const meta = getPracticeSetMeta(item);
+  titleEl.textContent = meta.title;
+
+  const stuName = currentUser ? (currentUser.name || currentUser.username) : 'Thí sinh LST';
+  const stuCode = currentUser ? ('TSA' + String(currentUser.username || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(-6).padStart(4, '0')) : 'TSA0001';
+
+  let mathC = 0, mathT = 40;
+  let readC = 0, readT = 20;
+  let sciC = 0, sciT = 40;
+  let totalC = 0, totalT = 0;
+  let doneAny = false;
+  let latestDate = '';
+
+  if (setObj) {
+    const parts = setObj.parts || [];
+    parts.forEach(p => {
+      const att = userData.exams.find(u => u.id === p.id);
+      const qLen = (p.items || []).length;
+      const parsed = parseTsaResultScore(att, qLen);
+      if (parsed.done) {
+        doneAny = true;
+        if (parsed.dateStr) latestDate = parsed.dateStr;
+      }
+      totalC += parsed.correct;
+      totalT += parsed.total;
+      const subj = String(p.subject || '').toLowerCase();
+      if (subj.includes('toán')) { mathC = parsed.correct; mathT = parsed.total; }
+      else if (subj.includes('đọc')) { readC = parsed.correct; readT = parsed.total; }
+      else if (subj.includes('khoa')) { sciC = parsed.correct; sciT = parsed.total; }
+    });
+  } else {
+    const att = userData.exams.find(u => u.id === cloudObj.id);
+    const qLen = Array.isArray(cloudObj.items) ? cloudObj.items.length : 40;
+    const parsed = parseTsaResultScore(att, qLen);
+    doneAny = parsed.done;
+    latestDate = parsed.dateStr || '';
+    totalC = parsed.correct;
+    totalT = parsed.total;
+    const subj = String(cloudObj.subject || '').toLowerCase();
+    if (subj.includes('toán')) { mathC = parsed.correct; mathT = parsed.total; readT = 0; sciT = 0; }
+    else if (subj.includes('đọc')) { readC = parsed.correct; readT = parsed.total; mathT = 0; sciT = 0; }
+    else { sciC = parsed.correct; sciT = parsed.total; mathT = 0; readT = 0; }
+  }
+
+  const tsaScore = (doneAny && totalT > 0) ? ((totalC / totalT) * 100).toFixed(2) : '0.00';
+  const now = new Date();
+  const todayStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+  const enterTimeText = doneAny ? (latestDate || todayStr) : 'Chưa dự thi (tự do)';
+
+  const renderSummaryView = () => {
+    const subRows = setObj
+      ? `<div>Tư duy Toán học: <b>${mathC}</b>/${mathT}</div>
+         <div>Tư duy Đọc hiểu: <b>${readC}</b>/${readT}</div>
+         <div>Tư duy Khoa học/Giải quyết vấn đề: <b>${sciC}</b>/${sciT}</div>`
+      : `<div>${escapeHtml(cloudObj.subject || 'Phần thi')}: <b>${totalC}</b>/${totalT}</div>`;
+
+    bodyEl.innerHTML = `
+      <div class="tsa-res-grid">
+        <div class="tsa-score-box">
+          <div class="tsa-score-top">
+            <div class="tsa-score-left">
+              <div class="tsa-score-label">Điểm TSA</div>
+              <div class="tsa-score-val">${tsaScore}</div>
+            </div>
+            <div class="tsa-score-right">
+              <div class="tsa-score-right-title">Số câu đúng:</div>
+              ${subRows}
+            </div>
+          </div>
+          <button type="button" class="tsa-cert-btn" id="tsaViewCertBtn">XEM CHỨNG CHỈ</button>
+        </div>
+
+        <div class="tsa-info-col">
+          <h4 class="tsa-info-heading">Thông tin dự thi</h4>
+          <div class="tsa-info-line">Hội đồng thi: Hệ thống LST EDU</div>
+          <div class="tsa-info-line">Thời gian làm thủ tục: 00:00 ${escapeHtml(todayStr)}</div>
+          <div class="tsa-info-line">Thời gian vào phòng thi: ${escapeHtml(enterTimeText)}</div>
+          <div class="tsa-info-line">Thời gian bắt đầu thi: ${escapeHtml(enterTimeText)}</div>
+          <div class="tsa-info-line">Phòng thi: Phòng luyện đề, khảo thí trực tuyến của trung tâm luyện thi Hệ thống LST EDU</div>
+          <div class="tsa-info-line">Số báo danh: <b>${escapeHtml(stuCode)}</b></div>
+          <div class="tsa-info-line">Giấy báo dự thi: <button type="button" class="tsa-info-link" id="tsaOpenAdmissionBtn">Xem tại đây</button></div>
+        </div>
+      </div>
+    `;
+
+    const certBtn = document.getElementById('tsaViewCertBtn');
+    if (certBtn) certBtn.addEventListener('click', renderCertView);
+    const admBtn = document.getElementById('tsaOpenAdmissionBtn');
+    if (admBtn) admBtn.addEventListener('click', () => {
+      modal.classList.add('hidden');
+      if (setObj) openPracticeLobby(setObj.id);
+      else {
+        let personal = userData.exams.find(u => u.id === cloudObj.id);
+        if (!personal) {
+          personal = { ...JSON.parse(JSON.stringify(cloudObj)), status: 'Chưa làm', result: null };
+          userData.exams.unshift(personal);
+        }
+        openExamRunner(personal, false);
+      }
+    });
+  };
+
+  const renderCertView = () => {
+    bodyEl.innerHTML = `
+      <div class="tsa-cert-sheet">
+        <div style="font-size:12px;font-weight:700;color:#C8102E;letter-spacing:1px;text-transform:uppercase;">HỆ THỐNG KHẢO THÍ TRỰC TUYẾN LST EDU</div>
+        <h3 style="margin:6px 0 4px;font-size:20px;color:#111827;">GIẤY CHỨNG NHẬN KẾT QUẢ THI THỬ TSA</h3>
+        <div style="font-size:13px;color:#6B7280;margin-bottom:14px;">${escapeHtml(meta.title)}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;max-width:440px;margin:0 auto 14px;font-size:13px;background:#fff;padding:12px 14px;border-radius:10px;border:1px solid #F3F4F6;">
+          <div>Thí sinh: <b>${escapeHtml(stuName)}</b></div>
+          <div>SBD: <b>${escapeHtml(stuCode)}</b></div>
+          <div>Toán học: <b>${mathC}/${mathT}</b></div>
+          <div>Đọc hiểu: <b>${readC}/${readT}</b></div>
+          <div>Khoa học: <b>${sciC}/${sciT}</b></div>
+          <div>Ngày ghi nhận: <b>${escapeHtml(enterTimeText)}</b></div>
+        </div>
+        <div style="font-size:13px;color:#374151;">Tổng điểm đánh giá tư duy (thang 100)</div>
+        <div style="font-size:40px;font-weight:800;color:#C8102E;margin:4px 0 14px;">${tsaScore}</div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="tsaBackToResBtn" style="padding:8px 16px;border-radius:8px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;">← Quay lại</button>
+          <button type="button" class="tsa-cert-btn" id="tsaPrintCertBtn" style="width:auto;padding:9px 18px;">In / Lưu PDF chứng chỉ</button>
+        </div>
+      </div>
+    `;
+    const backBtn = document.getElementById('tsaBackToResBtn');
+    if (backBtn) backBtn.addEventListener('click', renderSummaryView);
+    const printBtn = document.getElementById('tsaPrintCertBtn');
+    if (printBtn) printBtn.addEventListener('click', () => window.print());
+  };
+
+  renderSummaryView();
+  modal.classList.remove('hidden');
+}
+
+(function initTsaResultModalClose() {
+  const modal = document.getElementById('tsaPracticeResultModal');
+  const closeBtn = document.getElementById('closeTsaResModal');
+  if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+  if (modal) modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.add('hidden');
+  });
+})();
 
 function openEditSourceModal(itemId) {
   if (!currentUser || !currentUser.isAdmin) return;
