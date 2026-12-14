@@ -4704,6 +4704,7 @@ button, input, select, textarea {
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><h1 class="exam-page-title">TẠO ĐỀ</h1><span class="maint-badge hidden" id="headerCreateMaintBadge" style="font-size:12px;padding:3px 10px;margin-left:0;">Đang bảo trì</span></div>
             <div class="exam-controls">
               <button type="button" class="btn-ai-train hidden" id="toggleExamLockBtn" title="Chỉ Admin: Tạm khóa hoặc mở lại chức năng Tạo đề">🔒 Tạm khóa Tạo đề</button>
+              <button type="button" class="btn-ai-train hidden" id="toggleAiPauseBtn" title="Chỉ Admin: Tạm ngừng AI tạo đề, lấy 100% từ kho LST">⏸️ Tạm ngừng AI (Kho LST)</button>
               <button type="button" class="btn-ai-train hidden" id="openAiConfigHeaderBtn" title="Chỉ Admin: Cấu hình Gemini API, System Prompt & 10 đề mẫu">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
@@ -5432,6 +5433,46 @@ function applyExamGenLockUI(locked) {
   if (tb) tb.textContent = examGenLocked ? '🔓 Mở lại Tạo đề' : '🔒 Tạm khóa Tạo đề';
 }
 
+let aiGenPaused = false;
+function applyAiGenPauseUI(paused) {
+  aiGenPaused = Boolean(paused);
+  const tb = document.getElementById('toggleAiPauseBtn');
+  if (tb) tb.textContent = aiGenPaused ? '▶️ Bật lại AI tạo đề' : '⏸️ Tạm ngừng AI (Kho LST)';
+}
+
+function getPendingExamKey() {
+  return 'lst_pending_exam_' + (currentUser && currentUser.username ? currentUser.username : 'guest');
+}
+function getPendingExam() {
+  try {
+    const raw = localStorage.getItem(getPendingExamKey());
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function setPendingExam(req) {
+  try {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const qTotal = Number(req.count || 5);
+    const estMin = (req.subject && req.subject.includes('Đọc') && qTotal === 20) ? 30 : Math.round(qTotal * 1.5);
+    const obj = {
+      id: 'pending_' + Date.now(),
+      title: `${req.subject} - ${req.topic || req.scope}`,
+      subject: req.subject,
+      scope: req.scope,
+      level: req.level,
+      status: 'Đang tạo',
+      questions: `${qTotal} câu · ${estMin} phút`,
+      createdAt: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`,
+      req: req
+    };
+    localStorage.setItem(getPendingExamKey(), JSON.stringify(obj));
+  } catch (e) {}
+}
+function clearPendingExam() {
+  try { localStorage.removeItem(getPendingExamKey()); } catch (e) {}
+}
+
 function applyUserSessionUI(account) {
   sidebarUserName.textContent = account.name;
   sidebarUserPlan.textContent = account.isAdmin ? 'Admin' : (account.plan || 'Ultra');
@@ -5448,6 +5489,8 @@ function applyUserSessionUI(account) {
   document.getElementById('openAiConfigBtn').classList.toggle('hidden', !isAdmin);
   const tbLock = document.getElementById('toggleExamLockBtn');
   if (tbLock) tbLock.classList.toggle('hidden', !isAdmin);
+  const tbPause = document.getElementById('toggleAiPauseBtn');
+  if (tbPause) tbPause.classList.toggle('hidden', !isAdmin);
   document.getElementById('openAiConfigHeaderBtn').classList.toggle('hidden', !isAdmin);
 
   chatMessages.innerHTML = '';
@@ -5511,6 +5554,7 @@ loginForm.addEventListener('submit', async (e) => {
       }
       try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
       applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
       renderPracticeGrid();
       showToast('Xin chào, ' + res.account.name + '!');
@@ -5553,6 +5597,7 @@ registerForm.addEventListener('submit', async (e) => {
       }
       try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
       applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
       renderPracticeGrid();
       showToast('Đã tạo tài khoản online cho ' + res.account.name + '!');
@@ -6237,6 +6282,26 @@ function renderExamGrid() {
     </div>
   `;
 
+  const pendingEx = getPendingExam();
+  const showPending = pendingEx && (filterVal === 'all' || pendingEx.subject === filterVal);
+  const pendingCardHtml = showPending ? `
+      <article class="exam-card" style="border:1.5px solid #F59E0B;background:#FFFBEB;">
+        <div class="exam-card-head">
+          <h3 class="exam-card-title">${escapeHtml(pendingEx.title)}</h3>
+        </div>
+        <div class="exam-card-meta">
+          <div class="meta-row"><span class="meta-label">Phạm vi:</span><span class="pill-badge ${getScopeClass(pendingEx.scope)}">${pendingEx.scope}</span></div>
+          <div class="meta-row"><span class="meta-label">Trạng thái:</span><span class="pill-badge" style="background:#FEF3C7;color:#B45309;font-weight:700;">⏳ Đang tạo</span></div>
+          <div class="meta-row"><span class="meta-label">Số câu:</span><span class="meta-value">${pendingEx.questions}</span></div>
+          <div class="meta-row"><span class="meta-label">Ngày tạo:</span><span class="meta-value">${pendingEx.createdAt}</span></div>
+        </div>
+        <div class="exam-card-footer" style="display:flex;gap:8px;">
+          <button class="btn-action btn-amber" data-action="resume-pending">Tiếp tục tạo</button>
+          <button class="btn-action" style="background:#F3F4F6;color:#4B5563;" data-action="cancel-pending">Hủy</button>
+        </div>
+      </article>
+  ` : '';
+
   const cardsHtml = filtered.map(ex => {
     let footerHtml = '';
     if (ex.status === 'Đang làm') {
@@ -6277,11 +6342,22 @@ function renderExamGrid() {
     `;
   }).join('');
 
-  examGrid.innerHTML = createCardHtml + cardsHtml;
+  examGrid.innerHTML = createCardHtml + pendingCardHtml + cardsHtml;
   document.getElementById('openCreateModalCard').addEventListener('click', openCreateModal);
 
   examGrid.querySelectorAll('[data-action]').forEach(btn => {
     btn.addEventListener('click', async () => {
+      if (btn.dataset.action === 'resume-pending') {
+        const p = getPendingExam();
+        if (p && p.req) executeCreateExamRequest(p.req);
+        return;
+      }
+      if (btn.dataset.action === 'cancel-pending') {
+        clearPendingExam();
+        renderExamGrid();
+        showToast('Đã hủy trạng thái đang tạo đề.');
+        return;
+      }
       const ex = userData.exams.find(item => item.id === btn.dataset.id);
       if (!ex) return;
       if (btn.dataset.action === 'publish') {
@@ -23986,17 +24062,9 @@ function pickFromLstBank(subject, desiredCount, topic, excludeIds = new Set(), b
   return ordered.map((q, idx) => expandLstBankItem(q, idx + 1, bankObj));
 }
 
-createExamForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const req = {
-    source: 'Trợ lí Shiba · Hệ thống LST EDU',
-    subject: newExamSubject.value,
-    scope: newExamScope.value,
-    level: newExamLevel.value,
-    mode: newExamMode.value || 'Nâng cao',
-    topic: newExamTopic.value.trim(),
-    count: Number(newExamCount.value || 5)
-  };
+async function executeCreateExamRequest(req) {
+  setPendingExam(req);
+  renderExamGrid();
 
   submitCreateExamBtn.disabled = true;
   submitCreateExamBtn.textContent = 'Shiba đang tạo đề...';
@@ -24023,8 +24091,37 @@ createExamForm.addEventListener('submit', async (e) => {
     if (isSuperHard) {
       // Siêu khó: lấy full 100% từ kho Nâng cao (LST_ADV_BANK)
       bankItems = pickFromLstBank(req.subject, req.count, req.topic, new Set(), LST_ADV_BANK);
+    } else if (aiGenPaused) {
+      // Admin Tạm ngừng AI tạo đề -> 100% từ kho LST, tự căn chỉnh theo giới hạn số câu từng phần thi
+      let advTarget = 0, stdTarget = 0;
+      if (isHard) {
+        // Khó hơn: 29 câu nâng cao (đề 40), còn lại trong kho 600; co giãn tỉ lệ cho 20/10/5 câu
+        if (req.count >= 40) {
+          advTarget = req.subject.includes('Khoa') ? 30 : 29;
+        } else if (req.count >= 20) {
+          advTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 15 : 15);
+        } else {
+          advTarget = Math.max(1, Math.round(req.count * 29 / 40));
+        }
+        stdTarget = Math.max(0, req.count - advTarget);
+      } else {
+        // Chuẩn TSA / Dễ hơn: 20-28 câu trong kho 600 và 10-15 câu trong nâng cao (đề 40), tự căn chỉnh theo số câu
+        if (req.count >= 40) {
+          stdTarget = req.subject.includes('Khoa') ? 25 : (25 + Math.floor(Math.random() * 4));
+          advTarget = req.count - stdTarget; // 12-15 câu nâng cao
+        } else if (req.count >= 20) {
+          stdTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 15 : 13);
+          advTarget = req.count - stdTarget;
+        } else {
+          stdTarget = Math.max(1, Math.round(req.count * 0.65));
+          advTarget = req.count - stdTarget;
+        }
+      }
+      const advPart = pickFromLstBank(req.subject, advTarget, req.topic, new Set(), LST_ADV_BANK);
+      const stdPart = pickFromLstBank(req.subject, stdTarget, req.topic, new Set(), LST_QUESTION_BANK);
+      bankItems = stdPart.concat(advPart);
     } else if (isHard) {
-      // Khó hơn: lấy 25-27 câu Nâng cao + ~8 câu kho 600+ chuẩn, phần còn lại AI soạn (tỉ lệ theo số câu)
+      // Khó hơn (có AI): lấy 25-27 câu Nâng cao + ~8 câu kho 600+ chuẩn, phần còn lại AI soạn
       let advTarget = 0, stdTarget = 0;
       if (req.count >= 40) {
         advTarget = req.subject.includes('Khoa') ? 25 : (25 + Math.floor(Math.random() * 3));
@@ -24040,7 +24137,7 @@ createExamForm.addEventListener('submit', async (e) => {
       const stdPart = pickFromLstBank(req.subject, stdTarget, req.topic, new Set(), LST_QUESTION_BANK);
       bankItems = advPart.concat(stdPart);
     } else {
-      // Dễ hơn / Chuẩn TSA: lấy 10-13 câu từ kho 600+ (hoặc toàn bộ nếu <= 13 câu)
+      // Dễ hơn / Chuẩn TSA (có AI): lấy 10-13 câu từ kho 600+ (hoặc toàn bộ nếu <= 13 câu)
       const bankTarget = req.count <= 13
         ? req.count
         : (req.subject.includes('Đọc') || req.subject.includes('Khoa')
@@ -24049,7 +24146,7 @@ createExamForm.addEventListener('submit', async (e) => {
       bankItems = pickFromLstBank(req.subject, bankTarget, req.topic, new Set(), LST_QUESTION_BANK);
     }
 
-    const aiNeeded = Math.max(0, req.count - bankItems.length);
+    const aiNeeded = aiGenPaused ? 0 : Math.max(0, req.count - bankItems.length);
     const avoidFromBank = bankItems.map((q, i) => `${i + 1}.${(q.passageTitle || q.question || '').replace(/\s+/g, ' ').slice(0, 40)}`).join(' | ');
 
     let aiItems = [];
@@ -24123,6 +24220,7 @@ createExamForm.addEventListener('submit', async (e) => {
       await gasCallWithRetry('apiSaveExam', currentUser.username, examObj);
     }
 
+    clearPendingExam();
     finishAiProgress(true);
     userData.exams.unshift(examObj);
     saveCurrentUserData();
@@ -24142,6 +24240,20 @@ createExamForm.addEventListener('submit', async (e) => {
     submitCreateExamBtn.textContent = 'Tạo đề';
     updateCreateSummary();
   }
+}
+
+createExamForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const req = {
+    source: 'Trợ lí Shiba · Hệ thống LST EDU',
+    subject: newExamSubject.value,
+    scope: newExamScope.value,
+    level: newExamLevel.value,
+    mode: newExamMode.value || 'Nâng cao',
+    topic: newExamTopic.value.trim(),
+    count: Number(newExamCount.value || 5)
+  };
+  await executeCreateExamRequest(req);
 });
 
 // ===== AI CONFIG & TRAINING MODAL =====
@@ -24231,6 +24343,17 @@ if (_tbLockEl) _tbLockEl.addEventListener('click', async () => {
     applyExamGenLockUI(res.examGenLocked);
     showToast(res.examGenLocked ? '🔒 Đã tạm khóa Tạo đề (hiện Đang bảo trì)' : '🔓 Đã mở lại chức năng Tạo đề');
   } catch (err) { showToast('Lỗi kết nối: ' + err.message); } finally { _tbLockEl.disabled = false; }
+});
+const _tbPauseEl = document.getElementById('toggleAiPauseBtn');
+if (_tbPauseEl) _tbPauseEl.addEventListener('click', async () => {
+  if (!currentUser || !currentUser.isAdmin || !IS_GAS) return;
+  _tbPauseEl.disabled = true;
+  try {
+    const res = await gasCall('apiToggleAiGenPause', currentUser.username, !aiGenPaused);
+    if (!res || !res.ok) { showToast((res && res.error) || 'Không đổi được trạng thái AI tạo đề.'); return; }
+    applyAiGenPauseUI(res.aiGenPaused);
+    showToast(res.aiGenPaused ? '⏸️ Đã tạm ngừng AI tạo đề (lấy 100% từ kho LST)' : '▶️ Đã bật lại AI tạo đề');
+  } catch (err) { showToast('Lỗi kết nối: ' + err.message); } finally { _tbPauseEl.disabled = false; }
 });
 document.getElementById('openAiConfigHeaderBtn').addEventListener('click', openAiConfigModal);
 document.getElementById('closeAiConfigModal').addEventListener('click', closeAiConfigFn);
@@ -25720,6 +25843,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -26018,6 +26142,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -26334,6 +26459,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -26632,6 +26758,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -26930,6 +27057,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -27246,6 +27374,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -27545,6 +27674,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -27843,6 +27973,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
@@ -28159,6 +28290,7 @@ function playShibaHaloSound() {
         try { localStorage.setItem('lst_practice_meta_overrides', JSON.stringify(practiceMetaOverrides)); } catch (e) {}
       }
           applyExamGenLockUI(res.examGenLocked);
+      applyAiGenPauseUI(res.aiGenPaused);
           enterAppAsCloud(res.account, res.chats, res.exams);
           renderPracticeGrid();
           return;
