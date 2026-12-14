@@ -6,7 +6,7 @@
   <title>LST EDU — Luyện đề TSA thông minh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -1415,6 +1415,265 @@ button, input, select, textarea {
   padding: 20px;
   background: linear-gradient(180deg, #FFFDFD 0%, #FFF5F6 100%);
   text-align: center;
+}
+/* LAB Study Exact A4 Test Report Form */
+.tsa-res-card.cert-wide { max-width: 860px; }
+.lst-cert-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.lst-cert-a4-wrap {
+  width: 100%;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+}
+.lst-cert-a4 {
+  width: 780px;
+  min-width: 780px;
+  background: #FFFFFF;
+  border-radius: 8px;
+  border: 1px solid #F3F4F6;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  padding: 28px 0 54px;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Montserrat', sans-serif;
+  color: #221E1F;
+  box-sizing: border-box;
+}
+.lst-cert-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 0 auto 14px;
+  padding: 0 32px;
+}
+.lst-cert-logo-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.lst-cert-logo-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #CD1627;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.5px;
+}
+.lst-cert-logo-word {
+  font-size: 36px;
+  font-weight: 800;
+  color: #CD1627;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.lst-cert-board-text {
+  text-align: left;
+  line-height: 1.28;
+  border-left: 2px solid #E5E7EB;
+  padding-left: 16px;
+}
+.lst-cert-board-text .b1 { font-size: 13.5px; font-weight: 700; color: #111827; }
+.lst-cert-board-text .b2 { font-size: 10.5px; font-weight: 600; color: #4B5563; letter-spacing: 0.6px; margin-bottom: 3px; }
+.lst-cert-board-text .b3 { font-size: 12px; font-weight: 700; color: #111827; }
+.lst-cert-board-text .b4 { font-size: 9.5px; font-weight: 600; color: #4B5563; letter-spacing: 0.5px; }
+.lst-cert-banner {
+  background: #CD1627;
+  color: #FFFFFF;
+  font-size: 23px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  text-align: center;
+  letter-spacing: 0.6px;
+}
+.lst-cert-sub {
+  color: #CD1627;
+  margin-top: 8px;
+  font-size: 19px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.6px;
+}
+.lst-cert-cand-row {
+  width: 660px;
+  margin: 22px auto 0;
+  display: flex;
+  align-items: flex-start;
+  font-size: 13px;
+}
+.lst-cert-labels {
+  width: 231px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lst-cert-lbl-item {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  color: #221E1F;
+  gap: 4px;
+}
+.lst-cert-vals {
+  width: 277px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lst-cert-pill {
+  background: #E2E2E2;
+  padding: 2px 9px;
+  height: 22px;
+  border-radius: 3px;
+  font-weight: 600;
+  color: #221E1F;
+  display: flex;
+  align-items: center;
+  font-size: 12.5px;
+}
+.lst-cert-photo {
+  width: 152px;
+  display: flex;
+  justify-content: flex-end;
+}
+.lst-cert-photo-box {
+  width: 132px;
+  height: 154px;
+  background: #FFFFFF;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.lst-cert-score-wrap {
+  width: 660px;
+  margin: 24px auto 0;
+  display: flex;
+  align-items: stretch;
+}
+.lst-cert-overall {
+  background: #CD1627;
+  color: #FFFFFF;
+  border-radius: 10px;
+  width: 288px;
+  min-height: 176px;
+  padding: 26px 20px 14px 28px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lst-cert-overall-num-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 14px;
+}
+.lst-cert-overall-num {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 48px;
+  width: 170px;
+  border-right: 1px solid #FFFFFF;
+  padding-right: 8px;
+}
+.lst-cert-overall-range {
+  font-size: 13px;
+  font-weight: 400;
+  padding-left: 10px;
+}
+.lst-cert-divider {
+  border-left: 2px solid #CCCCCC;
+  margin: 0 12px;
+}
+.lst-cert-parts {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 176px;
+}
+.lst-cert-part-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lst-cert-part-badge {
+  background: #CD1627;
+  color: #FFFFFF;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  min-width: 110px;
+  box-sizing: border-box;
+}
+.lst-cert-part-val {
+  font-size: 21px;
+  width: 36px;
+  border-right: 1px solid #FFFFFF;
+  padding-right: 6px;
+  text-align: center;
+  line-height: 1;
+}
+.lst-cert-part-range {
+  font-size: 9.5px;
+  padding-left: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.lst-cert-part-lbl .vn { font-size: 12.5px; font-weight: 700; color: #CD1627; line-height: 1.25; }
+.lst-cert-part-lbl .en { font-size: 11.5px; font-weight: 700; font-style: italic; color: #221E1F; line-height: 1.25; }
+.lst-cert-bottom {
+  width: 660px;
+  margin: 26px auto 0;
+  display: flex;
+  align-items: flex-start;
+}
+.lst-cert-qr-col {
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 12.5px;
+}
+.lst-cert-sign-col {
+  width: 330px;
+  text-align: center;
+  font-size: 12.5px;
+}
+.lst-cert-footer-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #AAAAAA;
+  color: #FFFFFF;
+  text-align: center;
+  padding: 5px 16px;
+  font-size: 10px;
+}
+@media (max-width: 720px) {
+  .lst-cert-a4-wrap { justify-content: flex-start; }
+  .lst-cert-a4 { zoom: 0.44; }
 }
 @media (max-width: 720px) {
   .tsa-res-card { width: 92%; border-radius: 16px; }
@@ -22491,8 +22750,8 @@ function renderPracticeLobby() {
       : `<span class="kip-status-todo">Chưa thi</span>`;
     const btnHtml = isDone
       ? `<div class="kip-part-actions">
-           <button class="kip-btn-enter" data-kip-action="result" data-part-id="${p.id}">Xem kết quả</button>
-           <button class="kip-btn-secondary" data-kip-action="run" data-part-id="${p.id}">Làm lại</button>
+           <button class="kip-btn-enter" data-kip-action="run" data-part-id="${p.id}">Làm lại</button>
+           <button class="kip-btn-secondary" data-kip-action="result" data-part-id="${p.id}">Xem kết quả</button>
          </div>`
       : `<div class="kip-part-actions">
            <button class="kip-btn-enter" data-kip-action="run" data-part-id="${p.id}">Tiếp tục</button>
@@ -22624,7 +22883,7 @@ function renderPracticeGrid() {
             </div>
             <div class="exam-card-footer has-result">
               <button class="result-link" type="button" data-open-tsa-result="${set.id}">Xem kết quả</button>
-              <button class="btn-action btn-red" data-open-set="${set.id}">Vào kíp thi (${doneCount}/${parts.length})</button>
+              <button class="btn-action btn-red" data-open-set="${set.id}">Vào kíp thi</button>
             </div>
           </article>
         `;
@@ -22787,7 +23046,9 @@ function openTsaPracticeResultModal(itemId) {
   const todayStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
   const enterTimeText = doneAny ? (latestDate || todayStr) : 'Chưa dự thi (tự do)';
 
+  const resCard = modal.querySelector('.tsa-res-card');
   const renderSummaryView = () => {
+    if (resCard) resCard.classList.remove('cert-wide');
     const subRows = setObj
       ? `<div>Tư duy Toán học: <b>${mathC}</b>/${mathT}</div>
          <div>Tư duy Đọc hiểu: <b>${readC}</b>/${readT}</div>
@@ -22841,24 +23102,131 @@ function openTsaPracticeResultModal(itemId) {
   };
 
   const renderCertView = () => {
+    if (resCard) resCard.classList.add('cert-wide');
+    const reportNo = `LST${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}-${stuCode.slice(-4)}`;
+    const enMonths = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const vnDate = `Hà Nội, ngày ${now.getDate()} tháng ${now.getMonth()+1} năm ${now.getFullYear()}`;
+    const enDate = `Hanoi, ${now.getDate()} ${enMonths[now.getMonth()]} ${now.getFullYear()}`;
+    const testDateShort = doneAny && latestDate ? latestDate : todayStr;
     bodyEl.innerHTML = `
-      <div class="tsa-cert-sheet">
-        <div style="font-size:12px;font-weight:700;color:#C8102E;letter-spacing:1px;text-transform:uppercase;">HỆ THỐNG KHẢO THÍ TRỰC TUYẾN LST EDU</div>
-        <h3 style="margin:6px 0 4px;font-size:20px;color:#111827;">GIẤY CHỨNG NHẬN KẾT QUẢ THI THỬ TSA</h3>
-        <div style="font-size:13px;color:#6B7280;margin-bottom:14px;">${escapeHtml(meta.title)}</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;max-width:440px;margin:0 auto 14px;font-size:13px;background:#fff;padding:12px 14px;border-radius:10px;border:1px solid #F3F4F6;">
-          <div>Thí sinh: <b>${escapeHtml(stuName)}</b></div>
-          <div>SBD: <b>${escapeHtml(stuCode)}</b></div>
-          <div>Toán học: <b>${mathC}/${mathT}</b></div>
-          <div>Đọc hiểu: <b>${readC}/${readT}</b></div>
-          <div>Khoa học: <b>${sciC}/${sciT}</b></div>
-          <div>Ngày ghi nhận: <b>${escapeHtml(enterTimeText)}</b></div>
-        </div>
-        <div style="font-size:13px;color:#374151;">Tổng điểm đánh giá tư duy (thang 100)</div>
-        <div style="font-size:40px;font-weight:800;color:#C8102E;margin:4px 0 14px;">${tsaScore}</div>
-        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" id="tsaBackToResBtn" style="padding:8px 16px;border-radius:8px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;">← Quay lại</button>
-          <button type="button" class="tsa-cert-btn" id="tsaPrintCertBtn" style="width:auto;padding:9px 18px;">In / Lưu PDF chứng chỉ</button>
+      <div class="lst-cert-toolbar">
+        <button type="button" class="btn-secondary" id="tsaBackToResBtn" style="padding:7px 14px;border-radius:8px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;font-size:13px;">← Quay lại</button>
+        <button type="button" class="tsa-cert-btn" id="tsaPrintCertBtn" style="width:auto;padding:8px 18px;">In / Lưu PDF chứng chỉ</button>
+      </div>
+      <div class="lst-cert-a4-wrap">
+        <div class="lst-cert-a4">
+          <div class="lst-cert-brand-row">
+            <div class="lst-cert-logo-box">
+              <span class="lst-cert-logo-icon">LST</span>
+              <span class="lst-cert-logo-word">LST EDU</span>
+            </div>
+            <div class="lst-cert-board-text">
+              <div class="b1">Kì Thi Đánh Giá Tư Duy</div>
+              <div class="b2">THINKING SKILLS ASSESSMENT</div>
+              <div class="b3">Hội Đồng Thi Hệ Thống LST EDU</div>
+              <div class="b4">LST EDU SYSTEM EXAM BOARD</div>
+            </div>
+          </div>
+
+          <div class="lst-cert-banner">GIẤY CHỨNG NHẬN KẾT QUẢ THI</div>
+          <div class="lst-cert-sub">TEST REPORT FORM</div>
+
+          <div class="lst-cert-cand-row">
+            <div class="lst-cert-labels">
+              <div class="lst-cert-lbl-item">Người dự thi - <i>Candidate name:</i></div>
+              <div class="lst-cert-lbl-item">Ngày sinh - <i>Date of birth:</i></div>
+              <div class="lst-cert-lbl-item">Giới tính - <i>Gender:</i></div>
+              <div class="lst-cert-lbl-item">Số ID <i>ID number:</i></div>
+              <div class="lst-cert-lbl-item">Ngày thi - <i>Test date:</i></div>
+              <div class="lst-cert-lbl-item">Số báo danh - <i>Candidate ID:</i></div>
+            </div>
+            <div class="lst-cert-vals">
+              <div class="lst-cert-pill">${escapeHtml(stuName)}</div>
+              <div class="lst-cert-pill">2009</div>
+              <div class="lst-cert-pill"></div>
+              <div class="lst-cert-pill">${escapeHtml(stuCode)}A-</div>
+              <div class="lst-cert-pill">${escapeHtml(testDateShort)}</div>
+              <div class="lst-cert-pill">${escapeHtml(stuCode)}</div>
+            </div>
+            <div class="lst-cert-photo">
+              <div class="lst-cert-photo-box">
+                <span class="lst-cert-logo-icon" style="width:52px;height:52px;font-size:18px;">LST</span>
+                <span style="font-size:12px;font-weight:800;color:#CD1627;">LST EDU</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lst-cert-score-wrap">
+            <div class="lst-cert-overall">
+              <div>
+                <div style="font-size:13px;">Điểm bài thi</div>
+                <div style="font-size:13px;font-style:italic;">Overall score</div>
+              </div>
+              <div class="lst-cert-overall-num-row">
+                <div class="lst-cert-overall-num">${tsaScore}</div>
+                <div class="lst-cert-overall-range">0 - 100</div>
+              </div>
+            </div>
+            <div class="lst-cert-divider"></div>
+            <div class="lst-cert-parts">
+              <div style="font-size:13px;color:#221E1F;"><b>Số câu đúng -</b> <i>Correct answers:</i></div>
+              <div class="lst-cert-part-row">
+                <div class="lst-cert-part-badge">
+                  <span class="lst-cert-part-val">${mathC}</span>
+                  <span class="lst-cert-part-range">0 - ${mathT || 40}</span>
+                </div>
+                <div class="lst-cert-part-lbl">
+                  <div class="vn">Tư duy Toán học</div>
+                  <div class="en">Mathematical thinking skills</div>
+                </div>
+              </div>
+              <div class="lst-cert-part-row">
+                <div class="lst-cert-part-badge">
+                  <span class="lst-cert-part-val">${readC}</span>
+                  <span class="lst-cert-part-range">0 - ${readT || 20}</span>
+                </div>
+                <div class="lst-cert-part-lbl">
+                  <div class="vn">Tư duy Đọc hiểu</div>
+                  <div class="en">Reading comprehension skills</div>
+                </div>
+              </div>
+              <div class="lst-cert-part-row">
+                <div class="lst-cert-part-badge">
+                  <span class="lst-cert-part-val">${sciC}</span>
+                  <span class="lst-cert-part-range">0 - ${sciT || 40}</span>
+                </div>
+                <div class="lst-cert-part-lbl">
+                  <div class="vn">Tư duy Khoa học/Giải quyết vấn đề</div>
+                  <div class="en">Scientific thinking skills/Problem-solving thinking skills</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lst-cert-bottom">
+            <div class="lst-cert-qr-col">
+              <svg width="116" height="116" viewBox="0 0 29 29" shape-rendering="crispEdges" style="margin-bottom:8px;border:1px solid #E5E7EB;padding:4px;background:#fff;">
+                <rect width="29" height="29" fill="#fff"/>
+                <path fill="#111" d="M2 2h7v7H2zm1 1v5h5V3zm1 1h3v3H4zm16-2h7v7h-7zm1 1v5h5V3zm1 1h3v3h-3zM2 20h7v7H2zm1 1v5h5v-5zm1 1h3v3H4zm8-19h2v2h-2zm3 0h2v2h-2zm-3 3h4v2h-4zm5 2h2v3h-2zm-8 2h2v3h-2zm4 0h3v2h-3zm-9 3h2v2H5zm3 0h4v2H8zm6 0h2v3h-2zm4 1h3v2h-3zm4 0h3v2h-3zM5 16h3v2H5zm5 0h2v3h-2zm4 1h4v2h-4zm5 0h2v2h-2zm4 0h3v3h-3zm-11 4h2v2h-2zm3 1h3v2h-3zm4-1h2v3h-2zm3 1h3v2h-3zm-7 3h4v2h-4zm6 0h3v2h-3z"/>
+              </svg>
+              <div>Giấy chứng nhận số:</div>
+              <div><i>Report No.</i></div>
+              <div style="font-weight:700;margin-top:2px;">${escapeHtml(reportNo)}</div>
+            </div>
+            <div class="lst-cert-sign-col">
+              <div>${escapeHtml(vnDate)}</div>
+              <div style="font-style:italic;margin-bottom:8px;">${escapeHtml(enDate)}</div>
+              <div style="font-size:13.5px;font-weight:700;">CHỦ TỊCH HỘI ĐỒNG THI</div>
+              <div style="font-style:italic;">CHAIRMAN OF THE EXAM BOARD</div>
+              <div style="padding-top:90px;font-size:13.5px;font-weight:800;color:#CD1627;">HỆ THỐNG LUYỆN THI ĐÁNH GIÁ TƯ DUY</div>
+              <div style="font-size:12px;font-style:italic;color:#221E1F;">lst-edu-tsa</div>
+            </div>
+          </div>
+
+          <div class="lst-cert-footer-bar">
+            <div style="font-weight:600;">Giấy chứng nhận có thời hạn 1 tháng kể từ ngày cấp</div>
+            <div style="font-style:italic;opacity:0.92;">The report is valid for 1 month from the date of issue</div>
+          </div>
         </div>
       </div>
     `;
