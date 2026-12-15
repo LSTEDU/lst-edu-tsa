@@ -5114,6 +5114,14 @@ button, input, select, textarea {
             <input type="password" id="cfgExt2ApiKey" placeholder="hms-... (hoặc sk-...)" autocomplete="off" />
           </div>
         </div>
+
+        <div style="border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px;background:#F9FAFB;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="font-size:13px;font-weight:700;color:#111827;">🧩 Kỹ năng Shiba đã cài (<span id="cfgSkillsActiveCount">48/48</span> Skills)</div>
+            <input type="text" id="cfgSkillSearch" placeholder="Tìm skill (vd: ponytail, debug, math...)" style="padding:5px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;min-width:210px;" />
+          </div>
+          <div id="cfgSkillsGrid" style="max-height:190px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;"></div>
+        </div>
         <div class="form-group" style="display:none;">
           <label for="cfgSystemPrompt">System Prompt (Hướng dẫn tư duy ra đề TSA)</label>
           <textarea id="cfgSystemPrompt" rows="5" class="config-textarea" placeholder="Dán toàn bộ file hướng dẫn tư duy ra đề của bạn vào đây..."></textarea>
@@ -24403,6 +24411,7 @@ async function openAiConfigModal() {
         document.getElementById('cfgExt2ApiKey').value = '';
         document.getElementById('cfgExt2ApiKey').placeholder = res.hasExt2ApiKey ? 'Đã lưu Key API 3 (để trống nếu giữ nguyên)' : 'hms-... (DeepSeek 2)';
         document.getElementById('cfgApiPriority').value = res.apiPriority || 'gemini_first';
+        if (typeof renderShibaSkillsConfig === 'function') renderShibaSkillsConfig(res.shibaSkills || [], res.disabledSkills || '');
         cfgTrainedBrain.value = res.trainedBrain || '';
         hydrateSampleExamsUI(res.sampleExamsText || '');
       } else {
@@ -24621,6 +24630,43 @@ function renderAdminActivityPanel() {
   if (filterEl) filterEl.addEventListener('change', renderAdminActivityPanel);
 })();
 
+let __shibaSkillsCatalog = [];
+let __shibaDisabledSet = new Set();
+function getDisabledShibaSkillsCsv() {
+  return Array.from(__shibaDisabledSet).join(',');
+}
+function renderShibaSkillsConfig(skills, disabledCsv) {
+  if (Array.isArray(skills) && skills.length) __shibaSkillsCatalog = skills;
+  if (typeof disabledCsv === 'string') {
+    __shibaDisabledSet = new Set(disabledCsv.split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+  }
+  const grid = document.getElementById('cfgSkillsGrid');
+  const cntEl = document.getElementById('cfgSkillsActiveCount');
+  const searchEl = document.getElementById('cfgSkillSearch');
+  if (!grid) return;
+  const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+  const activeCnt = __shibaSkillsCatalog.filter(s => !__shibaDisabledSet.has(s.name)).length;
+  if (cntEl) cntEl.textContent = `${activeCnt}/${__shibaSkillsCatalog.length}`;
+  const filtered = __shibaSkillsCatalog.filter(s => !q || `${s.name} ${s.cat} ${s.rule}`.toLowerCase().includes(q));
+  grid.innerHTML = filtered.map(s => {
+    const on = !__shibaDisabledSet.has(s.name);
+    return `<label title="${escapeHtml(s.rule)}" style="display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid ${on ? '#FECDD3' : '#E2E8F0'};background:${on ? '#FFF1F2' : '#FFFFFF'};border-radius:8px;cursor:pointer;font-size:12px;">
+      <input type="checkbox" data-shiba-skill="${escapeHtml(s.name)}" ${on ? 'checked' : ''} style="accent-color:#BE123C;" />
+      <span style="font-weight:700;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</span>
+    </label>`;
+  }).join('');
+  grid.querySelectorAll('input[data-shiba-skill]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const n = cb.dataset.shibaSkill;
+      if (cb.checked) __shibaDisabledSet.delete(n);
+      else __shibaDisabledSet.add(n);
+      renderShibaSkillsConfig(null, null);
+    });
+  });
+}
+const _cfgSkillSearchEl = document.getElementById('cfgSkillSearch');
+if (_cfgSkillSearchEl) _cfgSkillSearchEl.addEventListener('input', () => renderShibaSkillsConfig(null, null));
+
 document.getElementById('closeAiConfigModal').addEventListener('click', closeAiConfigFn);
 document.getElementById('cancelAiConfigBtn').addEventListener('click', closeAiConfigFn);
 aiConfigModal.addEventListener('click', (e) => {
@@ -24833,7 +24879,8 @@ aiConfigForm.addEventListener('submit', async (e) => {
     ext2BaseUrl: document.getElementById('cfgExt2BaseUrl').value.trim(),
     ext2ModelId: document.getElementById('cfgExt2ModelId').value.trim(),
     ext2ApiKey: document.getElementById('cfgExt2ApiKey').value.trim(),
-    apiPriority: document.getElementById('cfgApiPriority').value
+    apiPriority: document.getElementById('cfgApiPriority').value,
+    disabledSkills: (typeof getDisabledShibaSkillsCsv === 'function') ? getDisabledShibaSkillsCsv() : ''
   };
 
   try {
