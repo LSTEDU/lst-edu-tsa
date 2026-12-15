@@ -5096,6 +5096,24 @@ button, input, select, textarea {
             </div>
           </div>
         </div>
+
+        <div style="border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px;background:#F9FAFB;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px;">API 3 — DeepSeek 2 (Song song vẽ đồ thị, soạn đáp án &amp; thống kê cùng API 2)</div>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="cfgExt2BaseUrl">Base URL (API 3)</label>
+              <input type="text" id="cfgExt2BaseUrl" placeholder="https://100milionseek.top/v1" autocomplete="off" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="cfgExt2ModelId">Model ID (API 3)</label>
+              <input type="text" id="cfgExt2ModelId" placeholder="deepseek-v4.1-flash-free" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cfgExt2ApiKey">API Key (API 3 — DeepSeek 2)</label>
+            <input type="password" id="cfgExt2ApiKey" placeholder="hms-... (hoặc sk-...)" autocomplete="off" />
+          </div>
+        </div>
         <div class="form-group" style="display:none;">
           <label for="cfgSystemPrompt">System Prompt (Hướng dẫn tư duy ra đề TSA)</label>
           <textarea id="cfgSystemPrompt" rows="5" class="config-textarea" placeholder="Dán toàn bộ file hướng dẫn tư duy ra đề của bạn vào đây..."></textarea>
@@ -24380,6 +24398,10 @@ async function openAiConfigModal() {
         document.getElementById('cfgExtModelId').value = res.extModelId || 'deepseek-v4.1-flash-free';
         document.getElementById('cfgExtApiKey').value = '';
         document.getElementById('cfgExtApiKey').placeholder = res.hasExtApiKey ? 'Đã lưu Key API 2 (để trống nếu giữ nguyên)' : 'hms-...';
+        document.getElementById('cfgExt2BaseUrl').value = res.ext2BaseUrl || 'https://100milionseek.top/v1';
+        document.getElementById('cfgExt2ModelId').value = res.ext2ModelId || 'deepseek-v4.1-flash-free';
+        document.getElementById('cfgExt2ApiKey').value = '';
+        document.getElementById('cfgExt2ApiKey').placeholder = res.hasExt2ApiKey ? 'Đã lưu Key API 3 (để trống nếu giữ nguyên)' : 'hms-... (DeepSeek 2)';
         document.getElementById('cfgApiPriority').value = res.apiPriority || 'gemini_first';
         cfgTrainedBrain.value = res.trainedBrain || '';
         hydrateSampleExamsUI(res.sampleExamsText || '');
@@ -24808,6 +24830,9 @@ aiConfigForm.addEventListener('submit', async (e) => {
     extBaseUrl: document.getElementById('cfgExtBaseUrl').value.trim(),
     extModelId: document.getElementById('cfgExtModelId').value.trim(),
     extApiKey: document.getElementById('cfgExtApiKey').value.trim(),
+    ext2BaseUrl: document.getElementById('cfgExt2BaseUrl').value.trim(),
+    ext2ModelId: document.getElementById('cfgExt2ModelId').value.trim(),
+    ext2ApiKey: document.getElementById('cfgExt2ApiKey').value.trim(),
     apiPriority: document.getElementById('cfgApiPriority').value
   };
 
