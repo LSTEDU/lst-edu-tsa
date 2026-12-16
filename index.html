@@ -24255,19 +24255,16 @@ async function executeCreateExamRequest(req) {
         } else if (aiNeeded > 20) {
           const c1 = Math.ceil(aiNeeded / 2);
           const c2 = aiNeeded - c1;
-          const res1 = await gasCallWithRetry('apiGenerateExam', currentUser.username, { ...req, count: c1, skipSave: true, avoidTopics: avoidFromBank });
-          if (res1 && res1.ok && res1.exam) {
-            const items1 = Array.isArray(res1.exam.items) ? res1.exam.items : [];
-            const avoid2 = avoidFromBank + ' | ' + items1.map((q, i) => `${i + 1}.${(q.passageTitle || q.question || '').replace(/\s+/g, ' ').slice(0, 40)}`).join(' | ');
-            if (aiProgressPct) aiProgressPct.textContent = '68%';
-            if (aiProgressFill) aiProgressFill.style.width = '68%';
-            const res2 = await gasCallWithRetry('apiGenerateExam', currentUser.username, { ...req, count: c2, skipSave: true, avoidTopics: avoid2 });
-            const items2 = (res2 && res2.ok && res2.exam && Array.isArray(res2.exam.items))
-              ? res2.exam.items.map(q => ({ ...q, passageId: q.passageId ? ('p2_' + q.passageId) : '' }))
-              : [];
-            aiItems = items1.concat(items2);
-            aiTitle = res1.exam.title || '';
-          }
+          const [res1, res2] = await Promise.all([
+            gasCallWithRetry('apiGenerateExam', currentUser.username, { ...req, count: c1, skipSave: true, avoidTopics: avoidFromBank, partHint: 'Nửa đầu đề (ưu tiên Giải tích, Số học / Ngữ liệu 1 / Lý-Hóa)' }),
+            gasCallWithRetry('apiGenerateExam', currentUser.username, { ...req, count: c2, skipSave: true, avoidTopics: avoidFromBank, partHint: 'Nửa sau đề (ưu tiên Hình học, Thống kê-Xác suất / Ngữ liệu 2 / Hóa-Sinh)' })
+          ]);
+          const items1 = (res1 && res1.ok && res1.exam && Array.isArray(res1.exam.items)) ? res1.exam.items : [];
+          const items2 = (res2 && res2.ok && res2.exam && Array.isArray(res2.exam.items))
+            ? res2.exam.items.map(q => ({ ...q, passageId: q.passageId ? ('p2_' + q.passageId) : '' }))
+            : [];
+          aiItems = items1.concat(items2);
+          aiTitle = (res1 && res1.exam && res1.exam.title) || (res2 && res2.exam && res2.exam.title) || '';
         } else {
           res = await gasCallWithRetry('apiGenerateExam', currentUser.username, { ...req, count: aiNeeded, skipSave: true, avoidTopics: avoidFromBank });
           if (res && res.ok && res.exam && Array.isArray(res.exam.items)) {
