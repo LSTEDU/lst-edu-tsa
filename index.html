@@ -24063,16 +24063,16 @@ function expandLstBankItem(raw, idNum, bankObj = LST_QUESTION_BANK) {
     id: idNum,
     type: raw.type || 'mcq',
     passageId: raw.pid || '',
-    passageTitle: p ? p.title : '',
-    passage: p ? p.text : '',
-    question: raw.q || '',
-    chart: raw.chart || null,
+    passageTitle: p ? (p.title || '') : '',
+    passage: p ? (p.text || p.content || '') : '',
+    question: raw.q || raw.question || '',
+    chart: raw.chart || (p && p.chart) || null,
     svg: raw.svg || '',
-    options: raw.opts || undefined,
-    statements: raw.stmts || undefined,
-    wordBank: raw.wb || undefined,
-    answer: raw.ans || '',
-    explanation: raw.exp || ''
+    options: raw.opts || raw.options || undefined,
+    statements: raw.stmts || raw.statements || undefined,
+    wordBank: raw.wb || raw.wordBank || undefined,
+    answer: raw.ans || raw.answer || '',
+    explanation: raw.exp || raw.explanation || ''
   };
 }
 
@@ -24146,7 +24146,7 @@ function pickFromLstBank(subject, desiredCount, topic, excludeIds = new Set(), b
   }
   const pool = (bankObj.math || []).filter(q => !excludeIds.has(q.id));
   let matched = normTopic
-    ? pool.filter(q => ((q.topic || '') + ' ' + q.q).toLowerCase().includes(normTopic))
+    ? pool.filter(q => ((q.topic || '') + ' ' + (q.q || q.question || '')).toLowerCase().includes(normTopic))
     : [];
   const rest = pool.filter(q => !matched.includes(q));
   const ordered = sortByTier(shuffleLstArr(matched)).concat(sortByTier(shuffleLstArr(rest))).slice(0, desiredCount);
