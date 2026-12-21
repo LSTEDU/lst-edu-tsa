@@ -27185,6 +27185,19 @@ function renderTsaRoom() {
   const totalSteps = tsaState.isSplit ? tsaState.groups.length : tsaState.items.length;
   tsaState.currentIdx = Math.max(0, Math.min(totalSteps - 1, tsaState.currentIdx));
 
+  // Preserve scroll positions when re-rendering within the same group/question (e.g. selecting an answer)
+  const stepKey = `${tsaState.isSplit ? 'S' : 'Q'}_${tsaState.currentIdx}_${tsaState.groups ? tsaState.groups.length : 0}`;
+  const isSameStep = (tsaState._lastStepKey === stepKey);
+  tsaState._lastStepKey = stepKey;
+  const prevBodyScroll = isSameStep ? runnerBody.scrollTop : 0;
+  const prevLeftEl = runnerBody.querySelector('.tsa-split-left');
+  const prevRightEl = runnerBody.querySelector('.tsa-split-right');
+  const prevLeftScroll = (isSameStep && prevLeftEl) ? prevLeftEl.scrollTop : 0;
+  const prevRightScroll = (isSameStep && prevRightEl) ? prevRightEl.scrollTop : 0;
+  const prevLeftMobCls = (isSameStep && prevLeftEl)
+    ? (prevLeftEl.classList.contains('mob-compact') ? 'mob-compact' : (prevLeftEl.classList.contains('mob-expanded') ? 'mob-expanded' : ''))
+    : '';
+
   if (tsaState.isSplit) {
     const grp = tsaState.groups[tsaState.currentIdx];
     const passageBody = grp.passage ? sanitizePassageHtml(grp.passage) : '<em>Dựa vào thông tin đề bài để trả lời các câu hỏi bên phải.</em>';
@@ -27442,6 +27455,22 @@ function renderTsaRoom() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
@@ -27742,6 +27771,22 @@ function playShibaHaloSound() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
@@ -28059,6 +28104,22 @@ function playShibaHaloSound() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
@@ -28357,6 +28418,22 @@ function playShibaHaloSound() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
@@ -28657,6 +28734,22 @@ function playShibaHaloSound() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
@@ -28974,6 +29067,22 @@ function playShibaHaloSound() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
@@ -29273,6 +29382,22 @@ function playShibaHaloSound() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
@@ -29573,6 +29698,22 @@ function playShibaHaloSound() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
@@ -29890,6 +30031,22 @@ function playShibaHaloSound() {
 
   renderTsaSidebar();
   renderKaTeX(runnerBody);
+
+  // Restore scroll positions immediately and after KaTeX layout settles
+  if (isSameStep) {
+    const restoreScroll = () => {
+      runnerBody.scrollTop = prevBodyScroll;
+      const newLeft = runnerBody.querySelector('.tsa-split-left');
+      const newRight = runnerBody.querySelector('.tsa-split-right');
+      if (newLeft) {
+        if (prevLeftMobCls) newLeft.classList.add(prevLeftMobCls);
+        newLeft.scrollTop = prevLeftScroll;
+      }
+      if (newRight) newRight.scrollTop = prevRightScroll;
+    };
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+  }
 }
 
 function submitTsaExam() {
