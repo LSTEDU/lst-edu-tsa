@@ -26331,7 +26331,7 @@ function sanitizePassageHtml(raw) {
   if (!raw) return '';
   let s = fixBareLatex(raw)
     .replace(new RegExp('\\x3cscript[\\s\\S]*?\\x3c/script>', 'gi'), '')
-    .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
+    .replace(/\bon\w+\s*=\s*["'][^"']*["']/gi, '')
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
   s = mapOutsideMath(s, (seg) => seg.replace(/(^|[\s(>])\*([^*\n]+)\*(?=[\s.,;:)<]|$)/g, '$1<em>$2</em>'));
   return s;
