@@ -25662,62 +25662,64 @@ async function executeCreateExamRequest(req) {
     let bankItems = [];
     const isSuperHard = req.level === 'Siêu khó';
     const isHard = req.level === 'Khó hơn';
+    const isPassageSubj = Boolean(req.subject && (req.subject.includes('Khoa') || req.subject.includes('Đọc')));
 
-    if (isSuperHard) {
-      // Siêu khó: lấy full 100% từ kho Nâng cao / Siêu khó (ưu tiên tier 'super')
-      bankItems = pickFromLstBank(req.subject, req.count, req.topic, new Set(), LST_ADV_BANK, 'super');
-    } else if (aiGenPaused) {
+    if (aiGenPaused) {
       // Admin Tạm ngừng AI tạo đề -> 100% từ kho LST, tự căn chỉnh theo giới hạn số câu từng phần thi
-      let advTarget = 0, stdTarget = 0;
-      if (isHard) {
-        // Khó hơn (~80% độ nặng của Siêu khó): Toán 32/40 (80%), Khoa học 35/40 (7 cụm tròn), Đọc hiểu 10 super + 10 adv/std
-        if (req.count >= 40) {
-          advTarget = req.subject.includes('Khoa') ? 35 : 32;
-        } else if (req.count >= 20) {
-          advTarget = req.subject.includes('Đọc') ? 16 : (req.subject.includes('Khoa') ? 15 : 16);
-        } else {
-          advTarget = Math.max(1, Math.round(req.count * 0.8));
-        }
-        stdTarget = Math.max(0, req.count - advTarget);
+      if (isSuperHard) {
+        bankItems = pickFromLstBank(req.subject, req.count, req.topic, new Set(), LST_ADV_BANK, 'super');
       } else {
-        // Chuẩn TSA / Dễ hơn: 20-28 câu trong kho 600 và 10-15 câu trong nâng cao (đề 40), tự căn chỉnh theo số câu
-        if (req.count >= 40) {
-          stdTarget = req.subject.includes('Khoa') ? 25 : (25 + Math.floor(Math.random() * 4));
-          advTarget = req.count - stdTarget; // 12-15 câu nâng cao
-        } else if (req.count >= 20) {
-          stdTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 15 : 13);
-          advTarget = req.count - stdTarget;
+        let advTarget = 0, stdTarget = 0;
+        if (isHard) {
+          if (req.count >= 40) {
+            advTarget = req.subject.includes('Khoa') ? 35 : 32;
+          } else if (req.count >= 20) {
+            advTarget = req.subject.includes('Đọc') ? 16 : (req.subject.includes('Khoa') ? 15 : 16);
+          } else {
+            advTarget = Math.max(1, Math.round(req.count * 0.8));
+          }
+          stdTarget = Math.max(0, req.count - advTarget);
         } else {
-          stdTarget = Math.max(1, Math.round(req.count * 0.65));
-          advTarget = req.count - stdTarget;
+          if (req.count >= 40) {
+            stdTarget = req.subject.includes('Khoa') ? 25 : (25 + Math.floor(Math.random() * 4));
+            advTarget = req.count - stdTarget;
+          } else if (req.count >= 20) {
+            stdTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 15 : 13);
+            advTarget = req.count - stdTarget;
+          } else {
+            stdTarget = Math.max(1, Math.round(req.count * 0.65));
+            advTarget = req.count - stdTarget;
+          }
         }
+        const advPart = pickFromLstBank(req.subject, advTarget, req.topic, new Set(), LST_ADV_BANK);
+        const stdPart = pickFromLstBank(req.subject, stdTarget, req.topic, new Set(), LST_QUESTION_BANK);
+        bankItems = stdPart.concat(advPart);
       }
-      const advPart = pickFromLstBank(req.subject, advTarget, req.topic, new Set(), LST_ADV_BANK);
-      const stdPart = pickFromLstBank(req.subject, stdTarget, req.topic, new Set(), LST_QUESTION_BANK);
-      bankItems = stdPart.concat(advPart);
+    } else if (isPassageSubj) {
+      // Đọc hiểu & Khoa học khi AI đang bật: 100% để Shiba AI tạo mới ngữ liệu đầy đủ chi tiết không giới hạn (đủ 5 câu/ngữ liệu Khoa học, 5 hoặc 10 câu/ngữ liệu Đọc hiểu)
+      bankItems = [];
+    } else if (isSuperHard) {
+      // Siêu khó (Toán): lấy full 100% từ kho Nâng cao / Siêu khó (ưu tiên tier 'super')
+      bankItems = pickFromLstBank(req.subject, req.count, req.topic, new Set(), LST_ADV_BANK, 'super');
     } else if (isHard) {
-      // Khó hơn (có AI, ~80% độ nặng của Siêu khó): 28 câu Nâng cao/Siêu khó (Khoa học 25) + 4-5 câu Kho Chuẩn + phần còn lại AI soạn mức Khó
+      // Khó hơn (Toán có AI, ~80% độ nặng của Siêu khó): 28 câu Nâng cao/Siêu khó + 4 câu Kho Chuẩn + phần còn lại AI soạn mức Khó
       let advTarget = 0, stdTarget = 0;
       if (req.count >= 40) {
-        advTarget = req.subject.includes('Khoa') ? 25 : 28;
-        stdTarget = req.subject.includes('Khoa') ? 5 : 4;
+        advTarget = 28;
+        stdTarget = 4;
       } else if (req.count >= 20) {
-        advTarget = req.subject.includes('Đọc') ? 10 : (req.subject.includes('Khoa') ? 15 : 14);
-        stdTarget = req.subject.includes('Đọc') ? 0 : (req.subject.includes('Khoa') ? 0 : 2);
+        advTarget = 14;
+        stdTarget = 2;
       } else {
-        advTarget = Math.max(1, Math.round(req.count * 0.8));
+        advTarget = 0;
         stdTarget = 0;
       }
       const advPart = pickFromLstBank(req.subject, advTarget, req.topic, new Set(), LST_ADV_BANK);
       const stdPart = pickFromLstBank(req.subject, stdTarget, req.topic, new Set(), LST_QUESTION_BANK);
       bankItems = advPart.concat(stdPart);
     } else {
-      // Dễ hơn / Chuẩn TSA (có AI): lấy 10-13 câu từ kho 600+ (hoặc toàn bộ nếu <= 13 câu)
-      const bankTarget = req.count <= 13
-        ? req.count
-        : (req.subject.includes('Đọc') || req.subject.includes('Khoa')
-            ? 10
-            : (10 + Math.floor(Math.random() * 4)));
+      // Dễ hơn / Chuẩn TSA (Toán có AI): đề nhỏ <= 13 câu để AI tạo mới hoàn toàn; đề >= 20 câu lấy 10-13 câu từ kho + phần còn lại AI tạo
+      const bankTarget = req.count <= 13 ? 0 : (10 + Math.floor(Math.random() * 4));
       bankItems = pickFromLstBank(req.subject, bankTarget, req.topic, new Set(), LST_QUESTION_BANK);
     }
 
@@ -25803,7 +25805,7 @@ async function executeCreateExamRequest(req) {
     setTimeout(() => {
       aiProgressBox.classList.add('hidden');
       closeCreateModalFn();
-      showToast(`Đã tạo đề (${bankItems.length} câu kho LST): ${examObj.title}`);
+      showToast(bankItems.length > 0 ? `Đã tạo đề (${bankItems.length} câu kho LST): ${examObj.title}` : `Đã tạo đề mới bằng Shiba AI: ${examObj.title}`);
       openExamRunner(examObj, false);
     }, 380);
   } catch (err) {
@@ -27661,12 +27663,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -27977,12 +27981,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -27995,6 +28001,7 @@ function openExamRunner(exam, reviewOnly = false) {
   tsaState.currentIdx = 0;
   tsaState.answers = (reviewOnly && exam.userAnswers) ? JSON.parse(JSON.stringify(exam.userAnswers)) : {};
   tsaState.flags = {};
+  tsaState.qChats = {};
   tsaState.submitted = Boolean(reviewOnly);
   tsaState.drawerOpen = false;
 
@@ -28310,12 +28317,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -28328,6 +28337,7 @@ function openExamRunner(exam, reviewOnly = false) {
   tsaState.currentIdx = 0;
   tsaState.answers = (reviewOnly && exam.userAnswers) ? JSON.parse(JSON.stringify(exam.userAnswers)) : {};
   tsaState.flags = {};
+  tsaState.qChats = {};
   tsaState.submitted = Boolean(reviewOnly);
   tsaState.drawerOpen = false;
 
@@ -28624,12 +28634,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -28940,12 +28952,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -28958,6 +28972,7 @@ function openExamRunner(exam, reviewOnly = false) {
   tsaState.currentIdx = 0;
   tsaState.answers = (reviewOnly && exam.userAnswers) ? JSON.parse(JSON.stringify(exam.userAnswers)) : {};
   tsaState.flags = {};
+  tsaState.qChats = {};
   tsaState.submitted = Boolean(reviewOnly);
   tsaState.drawerOpen = false;
 
@@ -29273,12 +29288,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -29291,6 +29308,7 @@ function openExamRunner(exam, reviewOnly = false) {
   tsaState.currentIdx = 0;
   tsaState.answers = (reviewOnly && exam.userAnswers) ? JSON.parse(JSON.stringify(exam.userAnswers)) : {};
   tsaState.flags = {};
+  tsaState.qChats = {};
   tsaState.submitted = Boolean(reviewOnly);
   tsaState.drawerOpen = false;
 
@@ -29588,12 +29606,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -29904,12 +29924,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -29922,6 +29944,7 @@ function openExamRunner(exam, reviewOnly = false) {
   tsaState.currentIdx = 0;
   tsaState.answers = (reviewOnly && exam.userAnswers) ? JSON.parse(JSON.stringify(exam.userAnswers)) : {};
   tsaState.flags = {};
+  tsaState.qChats = {};
   tsaState.submitted = Boolean(reviewOnly);
   tsaState.drawerOpen = false;
 
@@ -30237,12 +30260,14 @@ function openExamRunner(exam, reviewOnly = false) {
       const prevGrp = groups.length > 0 ? groups[groups.length - 1] : null;
       const sameGrp = prevGrp && (
         (pKey && prevGrp.key && pKey === prevGrp.key) ||
-        (!pKey && !prevGrp.key && (!pText || pText === prevGrp.passage)) ||
+        (!pText && (!pKey || !prevGrp.key)) ||
         (pText && prevGrp.passage && pText === prevGrp.passage)
       );
       if (!sameGrp) {
         groups.push({ key: pKey, passageTitle: q.passageTitle || '', passage: pText, passageImages: Array.isArray(q.passageImages) ? q.passageImages : [], indices: [idx] });
       } else {
+        if (!prevGrp.passage && pText) prevGrp.passage = pText;
+        if (!prevGrp.passageTitle && q.passageTitle) prevGrp.passageTitle = q.passageTitle;
         prevGrp.indices.push(idx);
       }
     });
@@ -30255,6 +30280,7 @@ function openExamRunner(exam, reviewOnly = false) {
   tsaState.currentIdx = 0;
   tsaState.answers = (reviewOnly && exam.userAnswers) ? JSON.parse(JSON.stringify(exam.userAnswers)) : {};
   tsaState.flags = {};
+  tsaState.qChats = {};
   tsaState.submitted = Boolean(reviewOnly);
   tsaState.drawerOpen = false;
 
