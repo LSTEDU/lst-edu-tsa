@@ -25761,6 +25761,20 @@ async function executeCreateExamRequest(req) {
       } catch (_aiErr) {
         // Fallback từ kho đề nếu AI lỗi/bận
       }
+      if (IS_GAS && isPassageSubj && !aiGenPaused && aiItems.length < aiNeeded) {
+        // Retry missing clusters directly via Shiba AI before falling back to short bank passages
+        try {
+          const miss = aiNeeded - aiItems.length;
+          const avoidAlready = aiItems.map((q, i) => `${i + 1}.${(q.passageTitle || '').slice(0, 45)}`).filter(Boolean).join(' | ');
+          const retryRes = await gasCall('apiGenerateExam', currentUser.username, {
+            ...req, count: miss, skipSave: true, partIdx: 2, avoidTopics: avoidAlready
+          });
+          if (retryRes && retryRes.ok && retryRes.exam && Array.isArray(retryRes.exam.items) && retryRes.exam.items.length > 0) {
+            const extraAi = retryRes.exam.items.map(q => ({ ...q, passageId: q.passageId ? ('p3_' + q.passageId) : '' }));
+            aiItems = aiItems.concat(extraAi);
+          }
+        } catch (_retryErr) {}
+      }
       if (aiItems.length < aiNeeded) {
         const usedIds = new Set(bankItems.map(x => x.id));
         const fallbackBank = (isHard || isSuperHard) ? LST_ADV_BANK : LST_QUESTION_BANK;
